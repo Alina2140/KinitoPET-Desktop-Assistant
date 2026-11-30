@@ -165,10 +165,12 @@ def test_settings_and_actions_options():
 
     assert settings_options_for(_menu_app()) == [
         dlg.BUTTON_TURN_ON_OFF,
+        dlg.BUTTON_BROWSER_SYSTEM,
         dlg.BUTTON_TTS_VOLUME,
         dlg.BUTTON_SFX_VOLUME,
         dlg.BUTTON_MUSIC_FOLDER,
         dlg.BUTTON_ADJUST_COLORS,
+        dlg.BUTTON_TEXT_SIZE,
         dlg.BUTTON_RESET_MOOD,
         dlg.BUTTON_MENU_BUTTONS,
         dlg.BUTTON_REMEMBER,
@@ -179,10 +181,12 @@ def test_settings_and_actions_options():
     assert settings_options_for(
         _menu_app(hidden_menu_buttons={"settings.turn_on_off"})
     ) == [
+        dlg.BUTTON_BROWSER_SYSTEM,
         dlg.BUTTON_TTS_VOLUME,
         dlg.BUTTON_SFX_VOLUME,
         dlg.BUTTON_MUSIC_FOLDER,
         dlg.BUTTON_ADJUST_COLORS,
+        dlg.BUTTON_TEXT_SIZE,
         dlg.BUTTON_RESET_MOOD,
         dlg.BUTTON_MENU_BUTTONS,
         dlg.BUTTON_REMEMBER,

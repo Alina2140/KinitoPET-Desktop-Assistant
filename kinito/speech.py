@@ -30,6 +30,7 @@ from kinito.bubble_ui import (
     measure_chamfered_button,
     outline_canvas_pad,
 )
+from kinito.settings_store import TEXT_SIZE_DEFAULT, clamp_text_size
 from kinito.tk_timers import schedule_after
 from kinito.tts_text import normalize_text_for_tts
 
@@ -149,6 +150,7 @@ class SpeechMixin:
     POEM_READ_MS_MIN = 2000
     POEM_READ_MS_MAX = 4000
     POEM_READ_MS_PER_CHAR = 40
+    SPEECH_LOCK_TIMEOUT_S = 2.0
 
     def _has_protected_interactive_state(self) -> bool:
         """Return True while a memory question or other response dialog must stay open."""
@@ -169,17 +171,29 @@ class SpeechMixin:
         """Return the maximum width of a speech bubble in pixels."""
         return self.BUBBLE_MAX_WIDTH
 
+    def text_size(self) -> int:
+        """Return the configured speech-bubble text size."""
+        return clamp_text_size(getattr(self, "_text_size", TEXT_SIZE_DEFAULT))
+
+    def set_text_size(self, size: int) -> None:
+        """Persist a new text size; new speech bubbles pick it up immediately."""
+        self._text_size = clamp_text_size(size)
+        if hasattr(self, "_persist_settings"):
+            self._persist_settings()
+
     def _bubble_font(self):
         """Return the font used inside KinitoPET-style speech bubbles."""
+        size = self.text_size()
         if os.name == "nt":
-            return ("Tahoma", 10, "italic")
-        return ("Helvetica", 11, "italic")
+            return ("Tahoma", size, "italic")
+        return ("Helvetica", size, "italic")
 
     def _bubble_button_font(self):
         """Return the font used on speech-bubble action buttons."""
+        size = self.text_size()
         if os.name == "nt":
-            return ("Tahoma", 10)
-        return ("Helvetica", 11)
+            return ("Tahoma", size)
+        return ("Helvetica", size)
 
     def _bubble_button_options(self, **extra):
         """Return shared styling kwargs for speech-bubble action buttons."""
@@ -1158,28 +1172,41 @@ class SpeechMixin:
         if show_bubble and not self._may_start_speech(text):
             return
         self.interrupt_speech()
+        activate_visuals = getattr(self, "_activate_pending_visuals", None)
+        if callable(activate_visuals):
+            activate_visuals()
         self._speech_volume_scale = volume_scale
-        if hasattr(self, "_stop_roaming"):
-            self._stop_roaming()
+        if (
+            not preserve_sprite
+            and getattr(self, "_reading_idle_active", False)
+            and find_dialog_spec(str(text)) is not None
+        ):
+            # Menus/dialogs shouldn't yank Kinito out of the reading animation.
+            preserve_sprite = True
         epoch = self._speech_epoch
         self._tts_cancelled = False
         self.talking = True
         self._preserve_sprite = preserve_sprite
         self._talk_sprite_mode = self._infer_talk_sprite_mode(text, question=question)
+        if hasattr(self, "_stop_roaming"):
+            self._stop_roaming()
         accompaniment_path = speech_accompaniment_path
         accompaniment_volume = speech_accompaniment_volume
 
         def run_speech():
-            with self._speech_lock:
-                if show_bubble:
-                    self.root.after(
-                        0,
-                        lambda: self.show_speech_bubble(
-                            text,
-                            evergoaway=False,
-                            speech_epoch=epoch,
-                        ),
-                    )
+            if show_bubble:
+                self.root.after(
+                    0,
+                    lambda: self.show_speech_bubble(
+                        text,
+                        evergoaway=False,
+                        speech_epoch=epoch,
+                    ),
+                )
+            lock_acquired = self._speech_lock.acquire(
+                timeout=self.SPEECH_LOCK_TIMEOUT_S
+            )
+            try:
                 # Start poem music after TTS begins so SAPI4 keeps Eddie's voice.
                 music_started = {"value": False}
 
@@ -1192,9 +1219,9 @@ class SpeechMixin:
                             accompaniment_path, accompaniment_volume
                         )
 
-                if accompaniment_path:
+                if lock_acquired and accompaniment_path:
                     self.root.after(350, start_music_soon)
-                spoke = self._run_tts(
+                spoke = lock_acquired and self._run_tts(
                     text,
                     pitch,
                     voice_candidates,
@@ -1216,6 +1243,9 @@ class SpeechMixin:
                     )
                 elif not show_bubble:
                     self.talking = False
+            finally:
+                if lock_acquired:
+                    self._speech_lock.release()
 
         thread = threading.Thread(target=run_speech, daemon=True)
         self._speech_thread = thread
@@ -1548,6 +1578,11 @@ class SpeechMixin:
             self.speech_bubble.destroy()
             self._play_bubble_sfx(stoptalk_file_path)
             self.talking = False
+        if getattr(self, "_hug_mode", False):
+            self.talking = False
+            end_hug = getattr(self, "end_hug", None)
+            if callable(end_hug):
+                end_hug()
 
     def _new_speech_bubble_toplevel(self, title):
         """Create a hidden speech-bubble window parked off-screen."""

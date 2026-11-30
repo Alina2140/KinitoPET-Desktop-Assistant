@@ -174,3 +174,17 @@ def test_music_volume_clamped(store):
     assert store.get_int("music_volume") == 100
     store.update(music_volume=-10)
     assert store.get_int("music_volume") == 0
+
+
+@pytest.mark.parametrize("value", [True, False])
+def test_browser_mode_roundtrip(store, settings_dir, value):
+    store.update(browser_use_system=value)
+    assert SettingsStore(directory=settings_dir).get("browser_use_system") is value
+
+
+@pytest.mark.parametrize("raw", [{}, {"browser_use_system": "false"}])
+def test_browser_mode_defaults_for_old_or_invalid_settings(settings_dir, raw):
+    os.makedirs(settings_dir, exist_ok=True)
+    with open(os.path.join(settings_dir, "settings.json"), "w", encoding="utf-8") as handle:
+        json.dump(raw, handle)
+    assert SettingsStore(directory=settings_dir).get("browser_use_system") is True

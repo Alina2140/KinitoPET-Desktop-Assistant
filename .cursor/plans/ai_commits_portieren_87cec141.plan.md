@@ -271,7 +271,12 @@ Arbeitsplan: `~/.devin/plans/plan-282bf4382dc5d73a.md` (9 Phasen, commitweise mi
 - `26a85aa` ADAPT: Paint-Requests + Best-Friend-Frage, **ohne** `_vision_looks_like_kinito`/Ollama (Fallback-Pools)
 - `0c70ee6` SKIP: rein LLM/Vision-Längen
 
-**Phasen 5–9: noch nicht begonnen** (siehe Plan-Datei für Hash-Listen).
+**Phase 5 ABGESCHLOSSEN** — Commit `bb067b9`, 1942 Tests grün:
+- `b53d077` ADAPT: UI-Thread-Marshalling (speak/interrupt/drag/idle-actions), Glitch+BSOD+Window-Grab-Worker, GLITCH_MAX_PIXELS, Drag-Cleanup. `kinito/features/llm.py`-Hunks geskippt.
+- `b5e9881` ADAPT: `_submit_audio_task`-Audio-Worker (play_sfx/play_mp3/stops), TTS-Teardown-Daemon, SendMessageTimeoutW/IsHungAppWindow in app_context+window_targets, `_speech_thread`-Join-Fix. ollama_client-Hunks geskippt.
+- `fd6163b` Nudge-Test wraplength statt Pixel, `74a7cd3` RPS-Hand-Symbole ✊✋✌ (+move_names-Mapping)
+
+**Phasen 6–9: noch nicht begonnen** (siehe Plan-Datei für Hash-Listen).
 
 ### Port-Konventionen (wichtig)
 - AI-Clone: `ai-info/KinitoPet-Desktop-Assistant-AI` auf `2a38f3f`; Diffs via `git show <hash>` dort

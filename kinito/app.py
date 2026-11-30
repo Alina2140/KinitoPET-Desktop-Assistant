@@ -17,6 +17,7 @@ from content.startup import pick_startup_line, STARTUP_LINES_WITH_NAME
 from kinito.assets import (
     balconexe_directory,
     ensure_user_media_directories,
+    list_hug_sprite_paths,
     list_reading_color_variants,
     list_standing_sprite_paths,
     sprite_path_blush_down,
@@ -31,7 +32,6 @@ from kinito.assets import (
     sprite_path_hand_left,
     sprite_path_hand_right,
     sprite_path_hug,
-    sprite_path_hug2,
     sprite_path_idle,
     sprite_path_idle_glasses,
     sprite_path_idle_glasses_page,
@@ -76,6 +76,7 @@ from kinito.features.paint import PaintMixin
 from kinito.features.programs import ProgramsMixin
 from kinito.features.screen_comments import ScreenCommentsMixin
 from kinito.features.sticky_notes import StickyNotesMixin
+from kinito.features.text_settings import TextSettingsMixin
 from kinito.features.window_grab import WindowGrabMixin
 from kinito.movement import MovementMixin
 from kinito.settings_store import SettingsStore
@@ -169,6 +170,7 @@ class FloatingAssistant(
     ScreenCommentsMixin,
     MenuSettingsMixin,
     ColorSettingsMixin,
+    TextSettingsMixin,
     FakeTerminalMixin,
     StickyNotesMixin,
     MovementMixin,
@@ -235,8 +237,11 @@ class FloatingAssistant(
         self.img_talking2 = _open_sprite(sprite_path_talking2, fallback)
         self.img_thinking = _open_sprite(sprite_path_thinking, fallback)
         self.img_thinking2 = _open_sprite(sprite_path_thinking2, fallback)
-        self.img_hug = _open_sprite(sprite_path_hug, fallback)
-        self.img_hug2 = _open_sprite(sprite_path_hug2, fallback)
+        self.img_hug_frames = [
+            _open_sprite(path, fallback) for path in list_hug_sprite_paths()
+        ] or [_open_sprite(sprite_path_hug, fallback)]
+        self.img_hug = self.img_hug_frames[0]
+        self.img_hug2 = self.img_hug_frames[-1]
         self.img_hand_left = _open_sprite(sprite_path_hand_left, fallback)
         self.img_hand_right = _open_sprite(sprite_path_hand_right, fallback)
         self.img_drag_left = _open_sprite(sprite_path_drag_left, fallback)
@@ -303,6 +308,7 @@ class FloatingAssistant(
         self._startup_complete = False
         self._allow_random_questions = False
         self._settings = SettingsStore()
+        self._browser_use_system = self._settings.get("browser_use_system", True)
         self._init_game_scores()
         self._screen_effects_enabled = self._settings.get("screen_effects_enabled", True)
         self._ambient_reminders_enabled = self._settings.get(
@@ -358,6 +364,8 @@ class FloatingAssistant(
             "color_guess_voice_enabled", True
         )
         self._trivia_recap_enabled = self._settings.get("trivia_recap_enabled", True)
+        self._text_size = self._settings.get_int("text_size", 10)
+        self._text_settings_window = None
         self._snake_color = self._settings.get_str("snake_color")
         self._connect_four_color = self._settings.get_str("connect_four_color")
         self._battleships_color = self._settings.get_str("battleships_color")
@@ -484,6 +492,7 @@ class FloatingAssistant(
             ),
             paint_recall_enabled=bool(getattr(self, "_paint_recall_enabled", True)),
             terminal_enabled=bool(getattr(self, "_terminal_enabled", True)),
+            browser_use_system=bool(getattr(self, "_browser_use_system", True)),
             paint_requests_enabled=bool(
                 getattr(self, "_paint_requests_enabled", True)
             ),
@@ -512,6 +521,7 @@ class FloatingAssistant(
                 getattr(self, "_color_guess_voice_enabled", True)
             ),
             trivia_recap_enabled=bool(getattr(self, "_trivia_recap_enabled", True)),
+            text_size=int(getattr(self, "_text_size", 10)),
             snake_color=self.snake_color(),
             connect_four_color=self.connect_four_color(),
             battleships_color=self.battleships_color(),
@@ -890,8 +900,10 @@ class FloatingAssistant(
         self.tk_img_talking2 = photo(self.img_talking2)
         self.tk_img_thinking = photo(self.img_thinking)
         self.tk_img_thinking2 = photo(self.img_thinking2)
-        self.tk_img_hug = photo(self.img_hug)
-        self.tk_img_hug2 = photo(self.img_hug2)
+        self._hug_sprites = tuple(photo(image) for image in self.img_hug_frames)
+        self.tk_img_hug = self._hug_sprites[0]
+        self.tk_img_hug2 = self._hug_sprites[-1]
+        self._hug_frame = 0
         self.tk_img_hand_left = photo(self.img_hand_left)
         self.tk_img_hand_right = photo(self.img_hand_right)
         self.tk_img_drag_left = photo(self.img_drag_left)

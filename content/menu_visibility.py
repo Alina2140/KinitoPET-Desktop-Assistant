@@ -62,6 +62,11 @@ MENU_VISIBILITY_SECTIONS: tuple[tuple[str, tuple[MenuEntry, ...]], ...] = (
         "Settings",
         (
             (
+                "settings.website_browser",
+                "Website Browser",
+                frozenset({dlg.BUTTON_BROWSER_SYSTEM, dlg.BUTTON_BROWSER_KINITO}),
+            ),
+            (
                 "settings.turn_on_off",
                 "Turn on/off",
                 frozenset({dlg.BUTTON_TURN_ON_OFF}),
@@ -279,6 +284,11 @@ MENU_VISIBILITY_SECTIONS: tuple[tuple[str, tuple[MenuEntry, ...]], ...] = (
                 "settings.adjust_colors",
                 "Adjust Colors",
                 frozenset({dlg.BUTTON_ADJUST_COLORS}),
+            ),
+            (
+                "settings.text_size",
+                "Text Size",
+                frozenset({dlg.BUTTON_TEXT_SIZE}),
             ),
             (
                 "settings.menu_buttons",
