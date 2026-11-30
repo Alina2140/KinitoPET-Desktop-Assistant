@@ -32,11 +32,19 @@ class MovementMixin:
     NORMAL_DEFAULT_LOOK_CHANCE = 0.82
     LOOK_AROUND_COOLDOWN_SECONDS = 10.0
     READING_DURATION_SECONDS = (10, 32)
-    READING_PAGE_TURN_CHANCE = 0.14
+    READING_PAGE_TURN_CHANCE = 0.06
     READING_PAGE_TURN_VOLUME = 0.3
     READING_PAGE_TURN_SOUND_LEAD_SECONDS = 2.00
     READING_PAGE_TURN_FRAME_SECONDS = 0.2
     READING_SPRITE_SWAP_SECONDS = 2.4
+    READING_MOUSE_LOOK_CHANCE = 0.35
+    READING_MOUSE_LOOK_COOLDOWN_SECONDS = (9.0, 22.0)
+    READING_INTERRUPT_LINE_CHANCE = 0.35
+    READING_RELOCATE_CHANCE = 0.3
+    READING_RELOCATE_COOLDOWN_SECONDS = 15.0
+    READING_RELOCATE_MOODS = ("annoyed", "angry")
+    READING_RELOCATE_MIN_DISTANCE_PX = 380.0
+    READING_LOOK_UP_FRAME_PERIOD = 4
     IDLE_WAIT_SHORT = (20, 40)
     IDLE_WAIT_NORMAL = (40, 80)
     IDLE_WAIT_LONG = (85, 140)
@@ -244,7 +252,7 @@ class MovementMixin:
     def on_mouse_down(self, event):
         """Begin dragging, stop roam sounds, and play the bomp click sound."""
         if hasattr(self, "note_user_attention"):
-            self.note_user_attention()
+            self.note_user_attention(interrupt=True)
         if getattr(self, "_throwing", False):
             self._cancel_throw()
         self._drag_moved = False
@@ -682,7 +690,7 @@ class MovementMixin:
         from content.head_stroke_lines import pick_head_stroke_line
 
         # Keep blush sprites instead of the default talk cycle.
-        self.speak(pick_head_stroke_line(), preserve_sprite=True, skip_ai=True)
+        self.speak(pick_head_stroke_line(*self._mood_pick()), preserve_sprite=True, skip_ai=True)
 
     def _update_drag_sprite_from_dx(self, dx: float) -> None:
         """Pick left/right drag sprites from horizontal motion; idle → standing."""
@@ -694,6 +702,12 @@ class MovementMixin:
         self._stop_drag_wiggle()
         self._set_drag_sprite("left" if dx < 0 else "right")
         self._schedule_drag_idle_sprite()
+
+    def _mood_pick(self):
+        """Return (mood, intensity) for mood-aware line pickers."""
+        mood = self.get_mood() if hasattr(self, "get_mood") else None
+        intensity = self.get_mood_intensity() if hasattr(self, "get_mood_intensity") else 0.0
+        return mood, intensity
 
     def _maybe_speak_hold_reaction(self) -> None:
         """Sometimes ask the user to let go while wiggling in place."""
@@ -713,7 +727,7 @@ class MovementMixin:
         from content.hold_lines import pick_hold_line
 
         self._drag_hold_reacted = True
-        self.speak(pick_hold_line())
+        self.speak(pick_hold_line(*self._mood_pick()))
 
     def _maybe_speak_throw_reaction(self) -> None:
         """Sometimes comment on being thrown (happy through annoyed)."""
@@ -729,7 +743,7 @@ class MovementMixin:
             return
         from content.throw_lines import pick_throw_line
 
-        self.speak(pick_throw_line())
+        self.speak(pick_throw_line(*self._mood_pick()))
 
     def _maybe_speak_dizzy_reaction(self) -> None:
         """Sometimes complain about getting dizzy from cursor orbits."""
@@ -787,7 +801,7 @@ class MovementMixin:
         speech_started = False
         if dizzy_sprites:
             self.change_sprite(dizzy_sprites[0])
-        self.speak(pick_dizzy_line(), skip_ai=True)
+        self.speak(pick_dizzy_line(*self._mood_pick()), skip_ai=True)
 
         try:
             while self._running and not self.paused and getattr(self, "_dizzy_mode", False):
@@ -1764,6 +1778,115 @@ class MovementMixin:
         self.play_sfx(page_turn_file_path, volume=self.READING_PAGE_TURN_VOLUME)
         return True
 
+    def _maybe_reading_mouse_glance(self, dir_sprites):
+        """Sometimes glance briefly toward a nearby cursor instead of the book."""
+        if not isinstance(dir_sprites, dict) or not dir_sprites:
+            return None
+        now = time.monotonic()
+        if now < float(getattr(self, "_reading_mouse_look_ready_at", 0.0)):
+            return None
+        try:
+            cursor = self._cursor_screen_pos()
+        except (tk.TclError, AttributeError):
+            cursor = None
+        if cursor is None:
+            return None
+        center_x, center_y = self._buddy_center()
+        dx = cursor[0] - center_x
+        dy = cursor[1] - center_y
+        if math.hypot(dx, dy) > self.MOUSE_LOOK_RADIUS_PX:
+            return None
+        if random.random() >= self.READING_MOUSE_LOOK_CHANCE:
+            return None
+        direction = look_direction_from_delta(
+            dx, dy, deadzone_px=self.MOUSE_LOOK_DEADZONE_PX
+        )
+        sprite = dir_sprites.get(direction) or dir_sprites.get("center")
+        if sprite is None:
+            return None
+        low, high = self.READING_MOUSE_LOOK_COOLDOWN_SECONDS
+        self._reading_mouse_look_ready_at = now + random.uniform(low, high)
+        self._maybe_speak_reading_interrupt()
+        return sprite
+
+    def _maybe_reading_relocate(self) -> bool:
+        """Roll whether an annoyed/angry Kinito surfs away from a close cursor."""
+        mood = self.get_mood() if hasattr(self, "get_mood") else None
+        if mood not in self.READING_RELOCATE_MOODS:
+            return None
+        if time.monotonic() < float(getattr(self, "_reading_relocate_ready_at", 0.0)):
+            return None
+        try:
+            cursor = self._cursor_screen_pos()
+        except (tk.TclError, AttributeError):
+            cursor = None
+        if cursor is None:
+            return None
+        center_x, center_y = self._buddy_center()
+        if math.hypot(cursor[0] - center_x, cursor[1] - center_y) > self.MOUSE_LOOK_RADIUS_PX:
+            return None
+        if random.random() >= self.READING_RELOCATE_CHANCE:
+            return None
+        self._reading_relocate_ready_at = (
+            time.monotonic() + self.READING_RELOCATE_COOLDOWN_SECONDS
+        )
+        return cursor
+
+    def _reading_relocate_target(self, cursor):
+        """Pick a roam target away from *cursor* (best of a few random spots)."""
+        try:
+            candidates = [self.random_position_on_screen() for _ in range(4)]
+        except Exception:
+            candidates = []
+        if not candidates:
+            return None
+        return max(
+            candidates,
+            key=lambda pos: math.hypot(pos[0] - cursor[0], pos[1] - cursor[1]),
+        )
+
+    def _surf_to_reading_spot(self, target) -> None:
+        """Surf to *target* and resume reading there when still appropriate."""
+        target_x, target_y = target
+        self.moving = True
+        try:
+            current_x = self.root.winfo_rootx()
+            self._render_surf_sprite(target_x - current_x, 0.0)
+            self.play_sfx(surf_file_path)
+            self.move_towards(target_x, target_y)
+        finally:
+            self.moving = False
+            self._finish_surf_movement()
+        self._maybe_speak_reading_interrupt()
+        if (
+            self._running
+            and not getattr(self, "paused", False)
+            and not getattr(self, "moving", False)
+        ):
+            self._run_reading_idle()
+
+    def _maybe_speak_reading_interrupt(self) -> None:
+        """Sometimes comment on being disturbed while reading (mood-dependent)."""
+        if getattr(self, "_focus_mode", False):
+            return
+        if not getattr(self, "_startup_complete", True):
+            return
+        if hasattr(self, "_is_busy_with_speech") and self._is_busy_with_speech():
+            return
+        if not hasattr(self, "speak"):
+            return
+        if random.random() >= self.READING_INTERRUPT_LINE_CHANCE:
+            return
+        from content.reading_interrupt_lines import pick_reading_interrupt_line
+
+        mood = self.get_mood() if hasattr(self, "get_mood") else None
+        intensity = self.get_mood_intensity() if hasattr(self, "get_mood_intensity") else 0.0
+        self.speak(
+            pick_reading_interrupt_line(mood, intensity),
+            preserve_sprite=True,
+            skip_ai=True,
+        )
+
     def _run_reading_idle(self):
         """Animate book sprites, optionally play page-turn sounds, and trigger speech."""
         use_glasses = random.random() < self.IDLE_GLASSES_CHANCE
@@ -1781,8 +1904,12 @@ class MovementMixin:
         self._reading_idle_session = session
         self._reading_idle_active = True
         try:
+            # sprites[0] is the look-up pose; the rest cycle as the reading scan
+            # (book, left, book, right) so it looks like following lines.
+            scan_sprites = list(reading_sprites[1:]) or list(reading_sprites)
             frame = 0
-            self.change_sprite(reading_sprites[frame % len(reading_sprites)])
+            scan_index = 0
+            self.change_sprite(scan_sprites[0])
             if random.random() < self.READING_STORY_CHANCE:
                 threading.Thread(target=self.offer_random_story, daemon=True).start()
             elif random.random() < self.READING_WISDOM_CHANCE:
@@ -1798,7 +1925,25 @@ class MovementMixin:
                 if not self._is_reading_idle_active():
                     break
                 frame += 1
-                current = reading_sprites[frame % len(reading_sprites)]
+                # Mostly scan the book; glance up only every few frames.
+                if frame % self.READING_LOOK_UP_FRAME_PERIOD == 0:
+                    current = reading_sprites[0]
+                else:
+                    current = scan_sprites[scan_index % len(scan_sprites)]
+                    scan_index += 1
+                cursor_pos = self._maybe_reading_relocate()
+                if cursor_pos is not None:
+                    self._reading_relocate_pending = cursor_pos
+                    break
+                glance = self._maybe_reading_mouse_glance(
+                    getattr(
+                        self,
+                        "_reading_glasses_dir_sprites" if use_glasses else "_reading_dir_sprites",
+                        {},
+                    )
+                )
+                if glance is not None:
+                    current = glance
                 self.change_sprite(current)
                 self._maybe_play_reading_page_turn(
                     session,
@@ -1808,6 +1953,12 @@ class MovementMixin:
         finally:
             if getattr(self, "_reading_idle_session", None) == session:
                 self._reading_idle_active = False
+        pending = getattr(self, "_reading_relocate_pending", None)
+        if pending is not None:
+            self._reading_relocate_pending = None
+            target = self._reading_relocate_target(pending)
+            if target is not None:
+                self._surf_to_reading_spot(target)
 
     def smooth_movement(self):
         """Background loop: roam the screen or trigger spontaneous speech/actions."""

@@ -215,7 +215,7 @@ class TetrisGame:
             self.status_label.config(text=self._status_text())
 
         if is_new_high and score > 0:
-            line = dlg.pick_line(game_lines.TETRIS_NEW_HIGH_LINES).format(
+            line = game_lines.pick_game_line(self.app, game_lines.TETRIS_NEW_HIGH_LINES, "win").format(
                 score=score,
                 highscore=self.highscore,
                 level=level,
@@ -223,7 +223,7 @@ class TetrisGame:
             )
             outcome = "player_win"
         else:
-            line = dlg.pick_line(game_lines.TETRIS_GAME_OVER_LINES).format(
+            line = game_lines.pick_game_line(self.app, game_lines.TETRIS_GAME_OVER_LINES, "lose").format(
                 score=score,
                 highscore=self.highscore,
                 level=level,

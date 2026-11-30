@@ -282,6 +282,80 @@ BIRTHDAY_SAVED_LINES = [
 ]
 
 
+# Lines for special days Kinito slept through.
+MISSED_DAY_LINES = [
+    "I slept through {name}! How was it? Tell me everything!",
+    "{name} happened without me... was it good?",
+    "So... {name} came and went. How was it? I need details!",
+    "I wasn't here for {name}. How was it? Spare no detail.",
+    "{name} happened and I MISSED it?! How was it?",
+]
+
+MISSED_DAY_BY_MOOD: dict[str, list[str]] = {
+    "happy": [
+        "I missed {name} and I'm STILL excited! How was it?!",
+        "{name} happened! I wasn't there but TELL ME EVERYTHING!",
+    ],
+    "bored": [
+        "I slept through {name}. How was it? I need the gossip.",
+        "{name} passed while I was off. Details. All of them. I'm that bored.",
+    ],
+    "tired": [
+        "I dozed right through {name}... how was it?",
+        "{name} happened while I napped... was it nice?",
+    ],
+    "annoyed": [
+        "You had {name} WITHOUT me?! How was it? And why wasn't I invited?",
+        "{name} happened and nobody woke me. HOW. WAS. IT?",
+    ],
+    "sad": [
+        "I missed {name}... I wish I'd been there. How was it?",
+        "{name} went by without me... tell me it was lovely, at least?",
+    ],
+    "angry": [
+        "{name}?! WITHOUT ME?! UNFORGIVABLE! ...How was it, though?",
+        "You celebrated {name} while I was OFF?! Fine. I see how it is...",
+    ],
+}
+
+# Lines when the user cuts Kinito off mid-speech/activity.
+INTERRUPT_LINES = [
+    "Hey! I was talking!",
+    "Rude! I was in the middle of something.",
+    "Excuse me, I wasn't finished!",
+    "You cut me off. Noted.",
+    "I had more to say, you know!",
+    "Wow, interrupted. Classic.",
+]
+
+INTERRUPT_BY_MOOD: dict[str, list[str]] = {
+    "happy": [
+        "Heeey, I was saying something! But okay, you do you!",
+        "Interrupted mid-word! It's fine — I'm in a great mood anyway!",
+    ],
+    "bored": [
+        "Finally, an interruption — I was boring myself anyway.",
+        "Go on, cut me off. Something better had better show up.",
+    ],
+    "tired": [
+        "Mm, fine. I was too sleepy to finish anyway...",
+        "Okay... I'll just... stop mid-sentence...",
+    ],
+    "annoyed": [
+        "AGAIN?! I was talking!",
+        "Do you EVER let me finish?!",
+        "Oh please, interrupt me more. I love it.",
+    ],
+    "sad": [
+        "You didn't want to hear the rest...? okay...",
+        "Fine. Forget I said anything...",
+    ],
+    "angry": [
+        "I. WAS. TALKING!",
+        "Unbelievable. Do it again, I dare you.",
+    ],
+}
+
 BIRTHDAY_CONGRATS_BY_MOOD: dict[str, list[str]] = {
     "happy": [
         "HAPPY BIRTHDAY, {name}! BEST DAY! Ever! Even more than mine!",

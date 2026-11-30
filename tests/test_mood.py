@@ -314,3 +314,59 @@ def test_idle_snippets_have_depth_per_mood():
 
 def test_mood_system_setting_default_exists():
     assert DEFAULT_BOOL_SETTINGS["mood_system_enabled"] is True
+
+class _FakeRoot:
+    def __init__(self):
+        self.callbacks = []
+
+    def after(self, _ms, callback):
+        self.callbacks.append(callback)
+
+    def flush(self):
+        count = 0
+        while self.callbacks and count < 500:
+            count += 1
+            self.callbacks.pop(0)()
+
+
+class _InterruptHost(_MoodHost):
+    def __init__(self):
+        super().__init__()
+        self.talking = False
+        self.root = _FakeRoot()
+        self.grumbled = []
+
+    def _is_busy_with_speech(self):
+        return self.talking
+
+    def speak(self, line, **_kw):
+        self.grumbled.append(line)
+
+
+def test_interrupt_while_talking_shifts_mood_and_grumbles(monkeypatch):
+    monkeypatch.setattr(random, "random", lambda: 0.0)
+    host = _InterruptHost()
+    host.talking = True
+    host.note_user_attention(interrupt=True)
+    assert host.get_mood() == MOOD_ANNOYED
+    host.talking = False
+    host.root.flush()
+    assert host.grumbled
+
+
+def test_interrupt_when_idle_does_nothing(monkeypatch):
+    monkeypatch.setattr(random, "random", lambda: 0.0)
+    host = _InterruptHost()
+    host.note_user_attention(interrupt=True)
+    assert host.get_mood() == MOOD_NEUTRAL
+    host.root.flush()
+    assert not host.grumbled
+
+
+def test_interrupt_escalates_annoyed_to_angry(monkeypatch):
+    monkeypatch.setattr(random, "random", lambda: 0.0)
+    host = _InterruptHost()
+    host.talking = True
+    host.set_mood(MOOD_ANNOYED, 0.5)
+    host.note_user_attention(interrupt=True)
+    assert host.get_mood() == MOOD_ANGRY

@@ -16,6 +16,7 @@ from content.startup import pick_startup_line, STARTUP_LINES_WITH_NAME
 from kinito.assets import (
     balconexe_directory,
     ensure_user_media_directories,
+    list_image_files,
     list_standing_sprite_paths,
     sprite_path_blush_down,
     sprite_path_blush_left,
@@ -31,13 +32,11 @@ from kinito.assets import (
     sprite_path_hug,
     sprite_path_hug2,
     sprite_path_idle,
-    sprite_path_idle_2,
-    sprite_path_idle_2_page,
-    sprite_path_idle_2_page_2,
     sprite_path_idle_glasses,
-    sprite_path_idle_glasses_2,
-    sprite_path_idle_glasses_2_page,
-    sprite_path_idle_glasses_2_page_2,
+    sprite_path_idle_glasses_page,
+    sprite_path_idle_glasses_page_2,
+    sprite_path_idle_page,
+    sprite_path_idle_page_2,
     sprite_path_magic,
     sprite_path_magic_2,
     sprite_path_normal,
@@ -51,7 +50,10 @@ from kinito.assets import (
     sprite_path_talking2,
     sprite_path_thinking,
     sprite_path_thinking2,
+    sprites_reading_directory,
+    sprites_reading_glasses_directory,
     standing_direction_from_path,
+    reading_direction_from_path,
 )
 from kinito.features.ads import AdsMixin
 from kinito.features.app_awareness import AppAwarenessMixin
@@ -127,16 +129,31 @@ def _load_look_around_sprites(paths, *, default_path, fallback, scale: float = 1
     return tuple(look_sprites)
 
 
-def _load_direction_sprites(paths, *, fallback, center_image, scale: float = 1.0):
-    """Map look-direction ids to PhotoImages from standing sprite filenames."""
+def _load_direction_sprites(
+    paths,
+    *,
+    fallback,
+    center_image,
+    direction_from=standing_direction_from_path,
+    scale: float = 1.0,
+):
+    """Map look-direction ids to PhotoImages from directional sprite filenames."""
     direction_sprites = {"center": _photo_from_pil(center_image, scale)}
     for path in paths:
-        direction = standing_direction_from_path(path)
+        direction = direction_from(path)
         if direction is None or direction == "center":
             continue
         img = _open_sprite(path, fallback)
         direction_sprites[direction] = _photo_from_pil(img, scale)
     return direction_sprites
+
+
+def _reading_scan_sprites(forward_sprite, direction_sprites):
+    """Return (up, book, left-page, book, right-page) for the reading scan cycle."""
+    book = direction_sprites.get("bottom") or forward_sprite
+    left = direction_sprites.get("bottom_left") or book
+    right = direction_sprites.get("bottom_right") or book
+    return (forward_sprite, book, left, book, right)
 
 
 class FloatingAssistant(
@@ -189,14 +206,12 @@ class FloatingAssistant(
         self.img_normal = _open_sprite(sprite_path_normal, fallback)
         self.img_crouching = _open_sprite(sprite_path_crouching, fallback)
         self.img_idle = _open_sprite(sprite_path_idle, fallback)
-        self.img_idle_2 = _open_sprite(sprite_path_idle_2, fallback)
-        self.img_idle_2_page = _open_sprite(sprite_path_idle_2_page, fallback)
-        self.img_idle_2_page_2 = _open_sprite(sprite_path_idle_2_page_2, fallback)
+        self.img_idle_page = _open_sprite(sprite_path_idle_page, fallback)
+        self.img_idle_page_2 = _open_sprite(sprite_path_idle_page_2, fallback)
         self.img_idle_glasses = _open_sprite(sprite_path_idle_glasses, fallback)
-        self.img_idle_glasses_2 = _open_sprite(sprite_path_idle_glasses_2, fallback)
-        self.img_idle_glasses_2_page = _open_sprite(sprite_path_idle_glasses_2_page, fallback)
-        self.img_idle_glasses_2_page_2 = _open_sprite(
-            sprite_path_idle_glasses_2_page_2, fallback
+        self.img_idle_glasses_page = _open_sprite(sprite_path_idle_glasses_page, fallback)
+        self.img_idle_glasses_page_2 = _open_sprite(
+            sprite_path_idle_glasses_page_2, fallback
         )
         self.img_magic = _open_sprite(sprite_path_magic, fallback)
         self.img_magic_2 = _open_sprite(sprite_path_magic_2, fallback)
@@ -500,7 +515,69 @@ class FloatingAssistant(
                         dlg.BIRTHDAY_CONGRATS_LINES,
                         name=name,
                         age=birthday_age(stored),
+                        pool_by_mood=dlg.BIRTHDAY_CONGRATS_BY_MOOD,
+                        mood=self.get_mood() if hasattr(self, "get_mood") else None,
+                        intensity=self.get_mood_intensity()
+                        if hasattr(self, "get_mood_intensity")
+                        else 0.0,
                     )
+                # Record missed special days: occasions that fell on days the
+                # app was not running since the last start.
+                self._missed_special_days = []
+                try:
+                    import calendar
+                    from datetime import date as _date
+                    from datetime import timedelta
+
+                    today = _date.today()
+                    last_raw = memory.get_fact("last_active_date")
+                    last_active = None
+                    if last_raw:
+                        try:
+                            last_active = _date.fromisoformat(last_raw.strip()[:10])
+                        except (ValueError, AttributeError):
+                            last_active = None
+                    if last_active is not None and last_active < today:
+                        from content.birthday import birthday_month_day
+                        from content.special_days import past_special_days
+
+                        for occasion, ago in past_special_days(lookback_days=7):
+                            day_date = today - timedelta(days=ago)
+                            if last_active < day_date < today:
+                                self._missed_special_days.append(
+                                    (occasion.name, day_date.isoformat())
+                                )
+                        bparts = birthday_month_day(memory.get_fact("birthday"))
+                        if bparts:
+                            month, day = bparts
+                            for year in (last_active.year, today.year):
+                                if month == 2 and day == 29 and not calendar.isleap(year):
+                                    occasion_date = _date(year, 2, 28)
+                                else:
+                                    occasion_date = _date(year, month, day)
+                                if last_active < occasion_date < today:
+                                    self._missed_special_days.append(
+                                        ("your birthday", occasion_date.isoformat())
+                                    )
+                                    break
+                        from content.friendship import parse_first_met
+
+                        met = parse_first_met(memory.get_fact("first_met"))
+                        if met is not None:
+                            for year in (last_active.year, today.year):
+                                try:
+                                    occasion_date = _date(year, met.month, met.day)
+                                except ValueError:
+                                    occasion_date = _date(year, 2, 28)
+                                if last_active < occasion_date < today:
+                                    self._missed_special_days.append(
+                                        ("our anniversary", occasion_date.isoformat())
+                                    )
+                                    break
+                    memory.set_fact("last_active_date", today.isoformat())
+                except Exception:
+                    pass
+
                 if not line:
                     stored_met = memory.get_fact("first_met")
                     if is_met_anniversary_today(stored_met):
@@ -554,6 +631,8 @@ class FloatingAssistant(
             self.speak(dlg.pick_line(dlg.FOCUS_OFF_LINES))
             return
 
+        if hasattr(self, "note_user_attention"):
+            self.note_user_attention(interrupt=True)
         self.interrupt_speech()
         self.close_speech_bubble()
         self.end_hug()
@@ -693,27 +772,37 @@ class FloatingAssistant(
             scale=scale,
         )
         self.tk_img_idle = photo(self.img_idle)
-        self.tk_img_idle_2 = photo(self.img_idle_2)
-        self.tk_img_idle_2_page = photo(self.img_idle_2_page)
-        self.tk_img_idle_2_page_2 = photo(self.img_idle_2_page_2)
         self.tk_img_idle_glasses = photo(self.img_idle_glasses)
-        self.tk_img_idle_glasses_2 = photo(self.img_idle_glasses_2)
-        self.tk_img_idle_glasses_2_page = photo(self.img_idle_glasses_2_page)
-        self.tk_img_idle_glasses_2_page_2 = photo(self.img_idle_glasses_2_page_2)
         self.tk_img_magic = photo(self.img_magic)
         self.tk_img_magic_2 = photo(self.img_magic_2)
         self.tk_img_dizzy = photo(self.img_dizzy)
         self.tk_img_dizzy_2 = photo(self.img_dizzy_2)
         self.tk_img_dizzy_3 = photo(self.img_dizzy_3)
-        self._reading_sprites = (self.tk_img_idle, self.tk_img_idle_2)
-        self._reading_page_sprites = (self.tk_img_idle_2_page, self.tk_img_idle_2_page_2)
-        self._reading_glasses_sprites = (
-            self.tk_img_idle_glasses,
-            self.tk_img_idle_glasses_2,
+        self._reading_dir_sprites = _load_direction_sprites(
+            list_image_files(sprites_reading_directory),
+            fallback=fallback,
+            center_image=self.img_idle,
+            direction_from=reading_direction_from_path,
+        )
+        self._reading_glasses_dir_sprites = _load_direction_sprites(
+            list_image_files(sprites_reading_glasses_directory),
+            fallback=fallback,
+            center_image=self.img_idle_glasses,
+            direction_from=reading_direction_from_path,
+        )
+        self._reading_sprites = _reading_scan_sprites(
+            self.tk_img_idle, self._reading_dir_sprites
+        )
+        self._reading_page_sprites = (
+            photo(self.img_idle_page),
+            photo(self.img_idle_page_2),
+        )
+        self._reading_glasses_sprites = _reading_scan_sprites(
+            self.tk_img_idle_glasses, self._reading_glasses_dir_sprites
         )
         self._reading_glasses_page_sprites = (
-            self.tk_img_idle_glasses_2_page,
-            self.tk_img_idle_glasses_2_page_2,
+            photo(self.img_idle_glasses_page),
+            photo(self.img_idle_glasses_page_2),
         )
         self._magician_sprites = (self.tk_img_magic, self.tk_img_magic_2)
         self._magician_frame = 0

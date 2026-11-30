@@ -64,7 +64,9 @@ class ScreenCommentsMixin:
 
     def _screen_comment_worker(self):
         """Pick a fallback line and speak it on the UI thread."""
-        line = pick_screen_comment_fallback()
+        mood = self.get_mood() if hasattr(self, "get_mood") else None
+        intensity = self.get_mood_intensity() if hasattr(self, "get_mood_intensity") else 0.0
+        line = pick_screen_comment_fallback(mood, intensity)
         if not getattr(self, "_running", True):
             return
         if not getattr(self, "_screen_comments_enabled", True):

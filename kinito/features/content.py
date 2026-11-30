@@ -52,7 +52,19 @@ class ContentMixin:
                 self.ask_memory_question(spec)
                 return
         pool = self._available_spontaneous_questions()
-        self.speak(random.choice(pool), 45, True)
+        from content.questions import QUESTIONS_BY_MOOD
+
+        mood = self.get_mood() if hasattr(self, "get_mood") else None
+        intensity = (
+            self.get_mood_intensity() if hasattr(self, "get_mood_intensity") else 0.0
+        )
+        if mood:
+            from content.mood_lines import pick_mood_aware_line
+
+            line = pick_mood_aware_line(pool, QUESTIONS_BY_MOOD, mood, intensity)
+        else:
+            line = random.choice(pool)
+        self.speak(line, 45, True)
 
     def _available_spontaneous_questions(self):
         """Return question pool entries that fit the current app state."""
@@ -90,6 +102,7 @@ class ContentMixin:
             ("countdown", self.maybe_announce_special_day_countdown),
             ("birthday", self.maybe_announce_birthday),
             ("anniversary", self.maybe_announce_met_anniversary),
+            ("missed_day", self.maybe_ask_missed_special_day),
             ("friendship", self.maybe_mention_friendship_duration),
         ]
         if hasattr(self, "mood_action_weights"):
@@ -103,6 +116,40 @@ class ContentMixin:
         probs = [max(0.05, weights_map.get(key, 1.0)) for key, _ in actions]
         _key, action = random.choices(actions, weights=probs, k=1)[0]
         action()
+
+    def maybe_ask_missed_special_day(self) -> bool:
+        """Ask how a special day was that passed while the app was not running."""
+        if not getattr(self, "_special_days_enabled", True):
+            return False
+        if not self._can_initiate_spontaneous_speech():
+            return False
+        memory = getattr(self, "_memory", None)
+        candidates = getattr(self, "_missed_special_days", None) or []
+        if memory is None or not candidates:
+            return False
+        random.shuffle(candidates)
+        for name, iso in candidates:
+            topic = f"missed_special_day:{iso}"
+            if memory.is_topic_on_cooldown(topic, days=1):
+                continue
+            mood = self.get_mood() if hasattr(self, "get_mood") else None
+            intensity = (
+                self.get_mood_intensity()
+                if hasattr(self, "get_mood_intensity")
+                else 0.0
+            )
+            if mood:
+                from content.mood_lines import pick_mood_aware_line
+
+                template = pick_mood_aware_line(
+                    dlg.MISSED_DAY_LINES, dlg.MISSED_DAY_BY_MOOD, mood, intensity
+                )
+            else:
+                template = random.choice(dlg.MISSED_DAY_LINES)
+            memory.mark_topic_asked(topic)
+            self.speak(template.format(name=name), 45, True)
+            return True
+        return False
 
     def maybe_announce_met_anniversary(self) -> bool:
         """Celebrate the anniversary of first meeting when it falls today."""
@@ -222,6 +269,11 @@ class ContentMixin:
             dlg.BIRTHDAY_CONGRATS_LINES,
             name=name,
             age=birthday_age(stored),
+            pool_by_mood=dlg.BIRTHDAY_CONGRATS_BY_MOOD,
+            mood=self.get_mood() if hasattr(self, "get_mood") else None,
+            intensity=self.get_mood_intensity()
+            if hasattr(self, "get_mood_intensity")
+            else 0.0,
         )
         self.speak(line, skip_ai=True)
         return True
@@ -327,20 +379,51 @@ class ContentMixin:
         """Speak a random fun fact."""
         weight = self._seasonal_modifiers_if_enabled().get("kinito_fact_weight")
         kinito_weight = float(weight) if isinstance(weight, (int, float)) else None
-        self.speak(get_random_fact(kinito_weight=kinito_weight))
+        fact = get_random_fact(kinito_weight=kinito_weight)
+        mood = self.get_mood() if hasattr(self, "get_mood") else None
+        intensity = (
+            self.get_mood_intensity() if hasattr(self, "get_mood_intensity") else 0.0
+        )
+        if mood:
+            from content.mood_lines import FACT_INTRO_BY_MOOD, lines_for_mood
+
+            intros = lines_for_mood(FACT_INTRO_BY_MOOD, mood)
+            if (
+                intros
+                and intensity >= 0.25
+                and random.random() < min(0.85, 0.35 + intensity)
+            ):
+                fact = f"{random.choice(intros)} {fact}"
+        self.speak(fact)
 
     def say_random_wisdom(self):
         """Share a random wisdom line during idle reading."""
         if not self._can_initiate_spontaneous_speech():
             return
-        self.speak(get_random_wisdom())
+        mood = self.get_mood() if hasattr(self, "get_mood") else None
+        intensity = (
+            self.get_mood_intensity() if hasattr(self, "get_mood_intensity") else 0.0
+        )
+        self.speak(get_random_wisdom(mood=mood, intensity=intensity))
 
     def offer_random_story(self):
         """Offer to tell a short story the user can accept or decline."""
         if not self._can_initiate_spontaneous_speech():
             return
         self._pending_story = random.choice(STORIES)
-        self.speak(dlg.pick_line(dlg.STORY_QUESTIONS), 45, True)
+        mood = self.get_mood() if hasattr(self, "get_mood") else None
+        intensity = (
+            self.get_mood_intensity() if hasattr(self, "get_mood_intensity") else 0.0
+        )
+        if mood:
+            from content.mood_lines import pick_mood_aware_line
+
+            line = pick_mood_aware_line(
+                dlg.STORY_QUESTIONS, dlg.STORY_QUESTIONS_BY_MOOD, mood, intensity
+            )
+        else:
+            line = dlg.pick_line(dlg.STORY_QUESTIONS)
+        self.speak(line, 45, True)
 
     def say_pending_story(self):
         """Tell the story queued by offer_random_story."""
@@ -417,13 +500,14 @@ class ContentMixin:
                     break
                 frame += 1
                 self.change_sprite(magician_sprites[frame % len(magician_sprites)])
+                blocked = self._fancy_idle_blocked_before_speech()
                 if self.talking:
                     speech_started = True
-                elif (
-                    speech_started
-                    or waited >= self.FANCY_SPEECH_START_TIMEOUT
-                    or self._fancy_idle_blocked_before_speech()
-                ):
+                    # Another action (game, chat, focus) took over mid-speech:
+                    # stop the magician cycle; the speech itself may continue.
+                    if blocked:
+                        break
+                elif speech_started or waited >= self.FANCY_SPEECH_START_TIMEOUT or blocked:
                     break
         finally:
             self._fancy_mode = False
@@ -431,7 +515,17 @@ class ContentMixin:
 
     def say_random_joke(self):
         """Tell a random corny joke."""
-        self.speak(dlg.pick_line(dlg.JOKES))
+        mood = self.get_mood() if hasattr(self, "get_mood") else None
+        intensity = (
+            self.get_mood_intensity() if hasattr(self, "get_mood_intensity") else 0.0
+        )
+        if mood:
+            from content.mood_lines import pick_mood_aware_line
+
+            joke = pick_mood_aware_line(dlg.JOKES, dlg.JOKES_BY_MOOD, mood, intensity)
+        else:
+            joke = dlg.pick_line(dlg.JOKES)
+        self.speak(joke)
 
     def ask_for_compliment(self):
         """Ask whether the user wants a compliment (yes/no dialog)."""
