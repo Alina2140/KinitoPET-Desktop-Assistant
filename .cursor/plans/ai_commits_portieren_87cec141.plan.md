@@ -244,9 +244,11 @@ Arbeitsplan: `~/.devin/plans/plan-282bf4382dc5d73a.md` (9 Phasen, commitweise mi
 - [x] `cf1c870` FULL: Special-Days-/Birthday-Announce-Chance
 - [x] `b1da3c6` ADAPT: Sleep-Talk/Nightmare-Lines (ohne `kinito/features/llm.py`); `_sleep_talk_enabled`, `volume_scale` in `speech.py`, `SLEEP_TALK_*`-Konstanten in `movement.py`
 - [x] `6ef9394` ADAPT: Snake-Farben — `kinito/colors.py`, `kinito/features/color_settings.py` (Snake-only, kein Chat-Name), `snake_palette`, `DEFAULT_COLOR_SETTINGS`
-- [ ] `dc7252e` Snake-Startposition links
-- [ ] `600a065` Flag-Icon Minesweeper
-- [ ] `ca5da9c` Shortcut-Icon zurück
+- [x] `dc7252e` Snake-Startposition links
+- [x] `600a065` Flag-Icon Minesweeper (flag.png)
+- [x] `ca5da9c` Shortcut-Icon KinitoPixel.ico + build_windows_icon.py
+
+**Phase 1 ABGESCHLOSSEN** — Commits `5c9f635` + `87e2932`, 1818 Tests grün.
 
 **Phasen 2–9: noch nicht begonnen** (siehe Plan-Datei für Hash-Listen).
 
