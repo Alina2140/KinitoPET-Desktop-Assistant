@@ -261,7 +261,17 @@ Arbeitsplan: `~/.devin/plans/plan-282bf4382dc5d73a.md` (9 Phasen, commitweise mi
 - `a9d3860`/`ba89634` Coin/Dice: gezeichnete Faces auf Buttons (`coin_dice_ui.py`, `show_response_buttons(images=…)`)
 - `c51848e`/`1e58c29` Keep-Away-Surf bei annoyed/angry + Interrupt-Mood beim Surfen
 
-**Phasen 4–9: noch nicht begonnen** (siehe Plan-Datei für Hash-Listen).
+**Phase 4 ABGESCHLOSSEN** — Commit `0e95e78`, 1941 Tests grün:
+- `888f69a`/`35363a9` Sticky Notes (3 Typen, Farben, Galerie, Minimize, Recall) + Note-Date-Farbe; Interrupt-Mood-Shift wieder entfernt (nur Grumble)
+- `f149a55` Sudoku (Logik+UI+Scores), `df2dcdc` Tetris-Grid-Option
+- `11f4024` Battleships-Duell-Rework (2 Boards, Drag&Drop, Sunk-Lines, Schiff-Farbe, Duel-Score)
+- `087ee0e` Buch-Farbvarianten (`_reading_variants`, 12 Farben, Green default)
+- `613c044` Sleep-Peaking-Sprite, `f1a837c` skalierende Painting-Previews
+- `e46e843` Fake-Terminal-Easter-Egg (+terminal_mult Seasonal)
+- `26a85aa` ADAPT: Paint-Requests + Best-Friend-Frage, **ohne** `_vision_looks_like_kinito`/Ollama (Fallback-Pools)
+- `0c70ee6` SKIP: rein LLM/Vision-Längen
+
+**Phasen 5–9: noch nicht begonnen** (siehe Plan-Datei für Hash-Listen).
 
 ### Port-Konventionen (wichtig)
 - AI-Clone: `ai-info/KinitoPet-Desktop-Assistant-AI` auf `2a38f3f`; Diffs via `git show <hash>` dort
