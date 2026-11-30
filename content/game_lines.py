@@ -421,17 +421,28 @@ BATTLESHIPS_NEW_BEST_LINES = [
     "Sink record {shots}. Best {best}.",
 ]
 
+BATTLESHIPS_KINITO_SUNK_LINES = [
+    "One of your ships is sunk! Captain Kinito strikes again.",
+    "Down goes your ship! I'm getting the hang of this.",
+    "That's one less ship in your fleet. My turn again!",
+    "Ship sunk! I knew there was something in those waters.",
+    "Your ship is going down! Don't worry, I'll rescue the tiny sailors.",
+    "Another ship for my collection of victories!",
+    "Sunk it! My navy is cheering.",
+    "That ship won't be sailing again. Good hiding spot, though!",
+]
+
 BATTLESHIPS_LOSE_LINES = [
-    "Out of shots! {hits} of {total} ships sunk. My fleet survives. See where they were hiding?",
-    "Ten shots, no victory. You got {hits} of {total}. The rest are revealed. Study the board.",
-    "No more ammo! Only {hits} of {total} ships hit. I win. The map tells the rest.",
-    'Out of shots! {hits}/{total} sunk. Victory!',
-    "Ammo gone. You hit {hits} of {total}. Map reveals the rest.",
-    "Shots spent. {hits} of {total} hit. Fleet lives. Rematch? Please.",
-    "No ammo left! {hits}/{total} sunk. I survive!",
-    "Out of firepower. {hits} of {total}.",
-    "Missed the sweep — {hits}/{total}.",
-    "Ammo empty. Hits: {hits} of {total}. Reveal time...",
+    "Your fleet is sunk! My navy wins this round. Rematch?",
+    "All your ships are down. Captain Kinito wins!",
+    "My last shot found your last ship. Victory!",
+    "Your fleet fought bravely. Mine survives!",
+    "Fleet destroyed! Let's place our ships again.",
+    "I found every ship! Rematch? Please.",
+    "Your last ship sank. My fleet survives!",
+    "Captain Kinito takes the seas this time.",
+    "All your ships sunk. Good game!",
+    "Your fleet is gone. Reveal time...",
 ]
 
 SNAKE_GAME_OVER_LINES = [
@@ -765,3 +776,12 @@ def pick_game_play_again_suffix(app) -> str:
     return pick_mood_aware_line(
         [GAME_PLAY_AGAIN_SUFFIX], GAME_PLAY_AGAIN_BY_MOOD, mood, intensity
     )
+
+SUDOKU_WIN_LINES = [
+    "Solved! Every digit in its place.",
+    "Puzzle complete! That grid never stood a chance.",
+    "All eighty-one cells correct. I'm impressed!",
+    "Sudoku solved! You make it look easy.",
+    "Grid conquered! Every row, column and box — perfect.",
+    "Done! Flawless logic. Rematch anytime.",
+]

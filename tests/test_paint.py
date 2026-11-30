@@ -397,3 +397,28 @@ def test_thumbnail_helper(tmp_path):
     assert thumb is not None
     assert thumb.size == _THUMB_SIZE
     assert _thumbnail_image(str(tmp_path / "missing.png")) is None
+
+
+def test_painting_preview_scales_without_cropping_or_degrading():
+    from types import SimpleNamespace
+
+    from kinito.features.paint import _painting_preview
+
+    original = Image.new("RGB", (800, 400), "red")
+    with (
+        patch("kinito.features.paint.tk.Canvas") as canvas_cls,
+        patch("kinito.features.paint.ImageTk.PhotoImage") as photo,
+    ):
+        canvas = _painting_preview(MagicMock(), original)
+        resize = canvas.bind.call_args.args[1]
+        for width, height, expected in (
+            (200, 200, (200, 100)),
+            (100, 30, (60, 30)),
+            (600, 400, (600, 300)),
+            (1600, 1000, (1600, 800)),
+        ):
+            resize(SimpleNamespace(width=width, height=height))
+            assert photo.call_args.args[0].size == expected
+            canvas.coords.assert_called_with(canvas.create_image.return_value, width / 2, height / 2)
+        assert canvas is canvas_cls.return_value
+    assert original.size == (800, 400)

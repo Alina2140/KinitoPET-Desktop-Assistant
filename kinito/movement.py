@@ -88,6 +88,8 @@ class MovementMixin:
     SLEEP_TALK_COOLDOWN_SECONDS = 45.0
     NIGHTMARE_CHANCE = 0.3
     SLEEP_TALK_VOLUME_SCALE = 0.35
+    SLEEP_PEAK_CHANCE = 0.12
+    SLEEP_PEAK_SECONDS = 0.7
     THROW_SAMPLE_WINDOW_MS = 80
     THROW_MIN_SPEED_PX_S = 900
     THROW_MAX_SPEED_PX_S = 4500
@@ -1727,6 +1729,18 @@ class MovementMixin:
         """No-op unless PaintMixin is mixed in."""
         return False
 
+    def maybe_trigger_terminal(self) -> bool:
+        """No-op unless FakeTerminalMixin is mixed in."""
+        return False
+
+    def maybe_trigger_paint_request(self) -> bool:
+        """No-op unless PaintMixin is mixed in."""
+        return False
+
+    def maybe_trigger_sticky_notes_recall(self) -> bool:
+        """No-op unless StickyNotesMixin is mixed in."""
+        return False
+
     def maybe_trigger_window_grab(self) -> bool:
         """No-op unless WindowGrabMixin is mixed in."""
         return False
@@ -1994,16 +2008,28 @@ class MovementMixin:
     def _run_reading_idle(self):
         """Animate book sprites, optionally play page-turn sounds, and trigger speech."""
         use_glasses = random.random() < self.IDLE_GLASSES_CHANCE
-        if use_glasses:
+        variants = getattr(
+            self,
+            "_reading_glasses_variants" if use_glasses else "_reading_variants",
+            {},
+        )
+        variant = random.choice(list(variants.values())) if variants else None
+        if variant is not None:
+            reading_sprites = variant["scan"]
+            page_sprites = variant["pages"]
+            dir_sprites = variant["dir"]
+        elif use_glasses:
             reading_sprites = getattr(
                 self,
                 "_reading_glasses_sprites",
                 getattr(self, "_reading_sprites", (self.tk_img_idle,)),
             )
             page_sprites = getattr(self, "_reading_glasses_page_sprites", ())
+            dir_sprites = getattr(self, "_reading_glasses_dir_sprites", {})
         else:
             reading_sprites = getattr(self, "_reading_sprites", (self.tk_img_idle,))
             page_sprites = getattr(self, "_reading_page_sprites", ())
+            dir_sprites = getattr(self, "_reading_dir_sprites", {})
         session = getattr(self, "_reading_idle_session", 0) + 1
         self._reading_idle_session = session
         self._reading_idle_active = True
@@ -2039,13 +2065,7 @@ class MovementMixin:
                 if cursor_pos is not None:
                     self._reading_relocate_pending = cursor_pos
                     break
-                glance = self._maybe_reading_mouse_glance(
-                    getattr(
-                        self,
-                        "_reading_glasses_dir_sprites" if use_glasses else "_reading_dir_sprites",
-                        {},
-                    )
-                )
+                glance = self._maybe_reading_mouse_glance(dir_sprites)
                 if glance is not None:
                     current = glance
                 self.change_sprite(current)
@@ -2091,10 +2111,17 @@ class MovementMixin:
         self.maybe_trigger_blue_screen()
         self.maybe_trigger_random_ad()
         self.maybe_trigger_ambient_reminder()
+        self.maybe_trigger_terminal()
         if self.maybe_trigger_screen_comment():
             time.sleep(self._idle_wait_before_next_action())
             return
+        if self.maybe_trigger_paint_request():
+            time.sleep(self._idle_wait_before_next_action())
+            return
         if self.maybe_trigger_paint_recall():
+            time.sleep(self._idle_wait_before_next_action())
+            return
+        if self.maybe_trigger_sticky_notes_recall():
             time.sleep(self._idle_wait_before_next_action())
             return
         if self.maybe_trigger_window_grab():
@@ -2267,16 +2294,23 @@ class MovementMixin:
         elif self.paused:
             if not self._maybe_sleep_talk():
                 self._maybe_play_snoring()
-            for sprite in (
-                self.tk_img_sleep,
-                self.tk_img_sleep1,
-                self.tk_img_sleep2,
-                self.tk_img_sleep3,
-            ):
+            frames = [
+                (self.tk_img_sleep, 1.0),
+                (self.tk_img_sleep1, 1.0),
+                (self.tk_img_sleep2, 1.0),
+                (self.tk_img_sleep3, 1.0),
+            ]
+            peak = getattr(self, "tk_img_sleep_peaking", None)
+            if peak is not None and random.random() < self.SLEEP_PEAK_CHANCE:
+                frames.insert(
+                    random.randrange(1, len(frames)),
+                    (peak, self.SLEEP_PEAK_SECONDS),
+                )
+            for sprite, hold in frames:
                 if not self._running:
                     return
                 self.change_sprite(sprite)
-                time.sleep(1)
+                time.sleep(hold)
         elif self.talking:
             if getattr(self, "_preserve_sprite", False):
                 time.sleep(0.1)

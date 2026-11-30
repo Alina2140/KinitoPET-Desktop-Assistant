@@ -525,3 +525,15 @@ def test_handle_menu_focus_timer_allowed_during_focus_mode(mock_app):
     spec = find_dialog_spec(dlg.MENU_PROMPT)
     handle_dialog_response(mock_app, spec, dlg.BUTTON_SET_FOCUS_TIMER)
     mock_app.open_focus_timer_controls.assert_called_once()
+
+
+def test_handle_board_games_sudoku(mock_app):
+    spec = find_dialog_spec(dlg.BOARD_GAMES_QUESTION)
+    handle_dialog_response(mock_app, spec, dlg.BUTTON_GAME_SUDOKU)
+    mock_app.start_sudoku.assert_called_once()
+
+
+def test_handle_menu_toggle_terminal(mock_app):
+    spec = find_dialog_spec(dlg.SETTINGS_MENU_QUESTION)
+    handle_dialog_response(mock_app, spec, dlg.BUTTON_TERMINAL_ON)
+    mock_app.toggle_terminal.assert_called_once()

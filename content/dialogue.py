@@ -125,6 +125,51 @@ COIN_FLIP_MARKER = "flip the coin"
 COIN_FLIP_QUESTION = "Flip the coin! Heads or tails?"
 
 DICE_GUESS_MARKER = "guess the dice"
+STICKY_NOTES_PICKER_MARKER = "make a new sticky note or browse saved notes"
+STICKY_NOTES_PICKER_QUESTION = (
+    "Sticky notes! Want to make a new sticky note or browse saved notes?"
+)
+
+WHO_BEST_FRIEND_QUESTION = "Who is your best friend?"
+WHO_BEST_FRIEND_QUESTIONS = [
+    WHO_BEST_FRIEND_QUESTION,
+    "Who is your best friend? Be honest.",
+    "Who is your best friend? A name is all I need.",
+]
+
+PAINT_REQUESTS_ON_LINES = [
+    "Paint requests on! I can't wait to see what you draw for me.",
+    "Drawing assignments enabled!",
+]
+
+PAINT_REQUESTS_OFF_LINES = [
+    "No more paint requests. Fine, keep your talent to yourself...",
+    "Paint requests off. I'll admire the old ones.",
+]
+
+TERMINAL_ON_LINES = [
+    "Terminal tricks on. If a console window types at you, relax. It's only me.",
+    "Spooky terminal enabled.",
+    "Console on. It types scary words. It does nothing else. Promise!",
+]
+
+TERMINAL_OFF_LINES = [
+    "Terminal tricks off. The little black window stays in its box.",
+    "No more console. Your command line is yours again. Boring, isn't it?",
+    "Terminal disabled. The spooky typing retires. For now.",
+]
+
+STICKY_NOTES_RECALL_ON_LINES = [
+    "Note popups on. I may surprise you with your own scribbles.",
+    "Note recalls enabled. Expect the occasional sticky surprise.",
+    "I'll randomly show saved notes now. Commentary included!",
+]
+
+STICKY_NOTES_RECALL_OFF_LINES = [
+    "Note popups off. Your archive stays quiet unless you open it.",
+    "No more random note surprises. I'll wait for you to check the list.",
+    "Note recalls disabled. Sticky notes stay in the folder. For now.",
+]
 DICE_GUESS_QUESTION = "Guess the dice roll! Pick a number from 1 to 6!"
 
 MAGIC_8_BALL_MARKER = "magic 8-ball"
@@ -1742,6 +1787,7 @@ BUTTON_GAME_CONNECT_FOUR = "Connect Four"
 BUTTON_GAME_HANGMAN = "Hangman"
 BUTTON_GAME_MINESWEEPER = "Minesweeper"
 BUTTON_GAME_COLOR_GUESS = "Color Guess"
+BUTTON_GAME_SUDOKU = "Sudoku"
 BUTTON_FLIP_COIN = "Flip Coin"
 BUTTON_ROLL_DICE = "Roll Dice"
 BUTTON_HEADS = "Heads"
@@ -1766,6 +1812,18 @@ BUTTON_SHOW_CREDITS = "Credits"
 BUTTON_CREDITS_STEAM = "KinitoPET on Steam"
 BUTTON_CREDITS_GITHUB = "GitHub (TimTamCoder)"
 BUTTON_CREDITS_SNAKE_SOUND = "Snake sound (GitHub)"
+BUTTON_STICKY_NOTES_RECALL = "Note Popups"
+BUTTON_STICKY_NOTES_RECALL_ON = "Note Popups on"
+BUTTON_STICKY_NOTES_RECALL_OFF = "Note Popups off"
+BUTTON_PAINT_REQUESTS = "Paint Requests"
+BUTTON_PAINT_REQUESTS_ON = "Paint Requests on"
+BUTTON_PAINT_REQUESTS_OFF = "Paint Requests off"
+BUTTON_TERMINAL = "Terminal"
+BUTTON_TERMINAL_ON = "Terminal on"
+BUTTON_TERMINAL_OFF = "Terminal off"
+BUTTON_STICKY_NOTES = "Sticky Notes"
+BUTTON_STICKY_NOTE_NEW = "New Note"
+BUTTON_STICKY_NOTE_LIST = "My Notes"
 BUTTON_SAY_GOODBYE = "Goodbye"
 
 # Backwards-compatible aliases

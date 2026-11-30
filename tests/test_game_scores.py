@@ -189,3 +189,39 @@ def test_ignores_invalid_types(scores_dir):
     assert store.memory_best_moves(16) is None
     assert store.trivia_best_score() == 3
     assert store.trivia_streak() == 0
+
+
+def test_sudoku_best_mistakes_per_difficulty(store, scores_dir):
+    assert store.sudoku_best_mistakes("easy") is None
+    assert store.sudoku_best_mistakes("medium") is None
+    assert store.sudoku_best_mistakes("hard") is None
+
+    assert store.record_sudoku_mistakes("easy", 4) is True
+    assert store.sudoku_best_mistakes("easy") == 4
+    assert store.sudoku_best_mistakes("medium") is None
+
+    assert store.record_sudoku_mistakes("easy", 7) is False
+    assert store.sudoku_best_mistakes("easy") == 4
+
+    assert store.record_sudoku_mistakes("hard", 0) is True
+    assert store.sudoku_best_mistakes("hard") == 0
+
+    reloaded = GameScoresStore(directory=scores_dir)
+    assert reloaded.sudoku_best_mistakes("easy") == 4
+    assert reloaded.sudoku_best_mistakes("hard") == 0
+
+
+def test_sudoku_unknown_difficulty_ignored(store):
+    assert store.record_sudoku_mistakes("impossible", 3) is False
+    assert store.sudoku_best_mistakes("impossible") is None
+
+
+def test_battleships_duel_score_is_separate(store, scores_dir):
+    store.record_battleships_shots(3)
+    assert store.battleships_duel_best_shots() is None
+    assert store.record_battleships_duel_shots(40)
+    assert not store.record_battleships_duel_shots(45)
+    assert store.record_battleships_duel_shots(35)
+    reloaded = GameScoresStore(directory=scores_dir)
+    assert reloaded.battleships_duel_best_shots() == 35
+    assert reloaded.battleships_best_shots() == 3

@@ -16,7 +16,7 @@ from content.startup import pick_startup_line, STARTUP_LINES_WITH_NAME
 from kinito.assets import (
     balconexe_directory,
     ensure_user_media_directories,
-    list_image_files,
+    list_reading_color_variants,
     list_standing_sprite_paths,
     sprite_path_blush_down,
     sprite_path_blush_left,
@@ -44,6 +44,7 @@ from kinito.assets import (
     sprite_path_sleep1,
     sprite_path_sleep2,
     sprite_path_sleep3,
+    sprite_path_sleep_peaking,
     sprite_path_surf_left,
     sprite_path_surf_right,
     sprite_path_talking,
@@ -53,7 +54,7 @@ from kinito.assets import (
     sprites_reading_directory,
     sprites_reading_glasses_directory,
     standing_direction_from_path,
-    reading_direction_from_path,
+    reading_direction_from_stem,
 )
 from kinito.features.ads import AdsMixin
 from kinito.features.app_awareness import AppAwarenessMixin
@@ -61,6 +62,7 @@ from kinito.features.browser import BrowserMixin
 from kinito.features.camera import CameraMixin
 from kinito.features.color_settings import ColorSettingsMixin
 from kinito.features.content import ContentMixin
+from kinito.features.fake_terminal import FakeTerminalMixin
 from kinito.features.games import GamesMixin
 from kinito.features.glitch import GlitchMixin
 from kinito.features.hug import HugMixin
@@ -72,6 +74,7 @@ from kinito.features.nudges import NudgesMixin
 from kinito.features.paint import PaintMixin
 from kinito.features.programs import ProgramsMixin
 from kinito.features.screen_comments import ScreenCommentsMixin
+from kinito.features.sticky_notes import StickyNotesMixin
 from kinito.features.window_grab import WindowGrabMixin
 from kinito.movement import MovementMixin
 from kinito.settings_store import SettingsStore
@@ -165,6 +168,8 @@ class FloatingAssistant(
     ScreenCommentsMixin,
     MenuSettingsMixin,
     ColorSettingsMixin,
+    FakeTerminalMixin,
+    StickyNotesMixin,
     MovementMixin,
     MoodMixin,
     HugMixin,
@@ -224,6 +229,7 @@ class FloatingAssistant(
         self.img_sleep1 = _open_sprite(sprite_path_sleep1, fallback)
         self.img_sleep2 = _open_sprite(sprite_path_sleep2, fallback)
         self.img_sleep3 = _open_sprite(sprite_path_sleep3, fallback)
+        self.img_sleep_peaking = _open_sprite(sprite_path_sleep_peaking, fallback)
         self.img_talking = _open_sprite(sprite_path_talking, fallback)
         self.img_talking2 = _open_sprite(sprite_path_talking2, fallback)
         self.img_thinking = _open_sprite(sprite_path_thinking, fallback)
@@ -310,6 +316,24 @@ class FloatingAssistant(
         self._screen_comments_enabled = self._settings.get("screen_comments_enabled", True)
         self._last_screen_comment_at = 0.0
         self._paint_recall_enabled = self._settings.get("paint_recall_enabled", True)
+        self._paint_requests_enabled = self._settings.get(
+            "paint_requests_enabled", True
+        )
+        self._last_paint_request_at = 0.0
+        self._sticky_notes_recall_enabled = self._settings.get(
+            "sticky_notes_recall_enabled", True
+        )
+        self._last_sticky_notes_recall_at = 0.0
+        self._terminal_enabled = self._settings.get("terminal_enabled", True)
+        self._last_terminal_at = 0.0
+        self._terminal_window = None
+        self._terminal_text = None
+        self._terminal_timers = []
+        self._terminal_lines = []
+        self._terminal_line_index = 0
+        self._terminal_char_index = 0
+        self._sticky_note_windows = {}
+        self._sticky_notes_list_window = None
         self._last_paint_recall_at = 0.0
         self._paint_recall_popup = None
         self._hand_window = None
@@ -335,6 +359,7 @@ class FloatingAssistant(
         self._trivia_recap_enabled = self._settings.get("trivia_recap_enabled", True)
         self._snake_color = self._settings.get_str("snake_color")
         self._connect_four_color = self._settings.get_str("connect_four_color")
+        self._battleships_color = self._settings.get_str("battleships_color")
         self._tic_tac_toe_color = self._settings.get_str("tic_tac_toe_color")
         self._color_settings_window = None
         get_hidden_menu = getattr(self._settings, "get_hidden_menu_buttons", None)
@@ -457,6 +482,13 @@ class FloatingAssistant(
                 getattr(self, "_screen_comments_enabled", True)
             ),
             paint_recall_enabled=bool(getattr(self, "_paint_recall_enabled", True)),
+            terminal_enabled=bool(getattr(self, "_terminal_enabled", True)),
+            paint_requests_enabled=bool(
+                getattr(self, "_paint_requests_enabled", True)
+            ),
+            sticky_notes_recall_enabled=bool(
+                getattr(self, "_sticky_notes_recall_enabled", True)
+            ),
             snoring_enabled=bool(getattr(self, "_snoring_enabled", True)),
             sleep_talk_enabled=bool(getattr(self, "_sleep_talk_enabled", True)),
             sound_effects_enabled=bool(
@@ -481,6 +513,7 @@ class FloatingAssistant(
             trivia_recap_enabled=bool(getattr(self, "_trivia_recap_enabled", True)),
             snake_color=self.snake_color(),
             connect_four_color=self.connect_four_color(),
+            battleships_color=self.battleships_color(),
             tic_tac_toe_color=self.tic_tac_toe_color(),
         )
         set_channel_volumes = getattr(store, "set_sfx_channel_volumes", None)
@@ -650,6 +683,8 @@ class FloatingAssistant(
             self._ensure_single_game_window()
         if hasattr(self, "_ensure_single_paint_window"):
             self._ensure_single_paint_window()
+        if hasattr(self, "_close_all_sticky_notes"):
+            self._close_all_sticky_notes()
         self.close_camera()
         self.close_browser()
         self.speak(dlg.pick_line(dlg.FOCUS_ON_LINES))
@@ -782,31 +817,54 @@ class FloatingAssistant(
         self.tk_img_dizzy = photo(self.img_dizzy)
         self.tk_img_dizzy_2 = photo(self.img_dizzy_2)
         self.tk_img_dizzy_3 = photo(self.img_dizzy_3)
-        self._reading_dir_sprites = _load_direction_sprites(
-            list_image_files(sprites_reading_directory),
+        self._reading_variants = self._build_reading_variants(
+            sprites_reading_directory,
+            prefix="Idle",
+            default_center=self.img_idle,
             fallback=fallback,
-            center_image=self.img_idle,
-            direction_from=reading_direction_from_path,
+            scale=scale,
         )
-        self._reading_glasses_dir_sprites = _load_direction_sprites(
-            list_image_files(sprites_reading_glasses_directory),
+        self._reading_glasses_variants = self._build_reading_variants(
+            sprites_reading_glasses_directory,
+            prefix="IdleGlasses",
+            default_center=self.img_idle_glasses,
             fallback=fallback,
-            center_image=self.img_idle_glasses,
-            direction_from=reading_direction_from_path,
+            scale=scale,
         )
-        self._reading_sprites = _reading_scan_sprites(
-            self.tk_img_idle, self._reading_dir_sprites
+        default_reading = self._pick_reading_variant(self._reading_variants)
+        default_glasses = self._pick_reading_variant(self._reading_glasses_variants)
+        self._reading_dir_sprites = (
+            default_reading["dir"] if default_reading else {"center": self.tk_img_idle}
+        )
+        self._reading_glasses_dir_sprites = (
+            default_glasses["dir"]
+            if default_glasses
+            else {"center": self.tk_img_idle_glasses}
+        )
+        self._reading_sprites = (
+            default_reading["scan"]
+            if default_reading
+            else _reading_scan_sprites(self.tk_img_idle, self._reading_dir_sprites)
         )
         self._reading_page_sprites = (
-            photo(self.img_idle_page),
-            photo(self.img_idle_page_2),
+            default_reading["pages"]
+            if default_reading
+            else (photo(self.img_idle_page), photo(self.img_idle_page_2))
         )
-        self._reading_glasses_sprites = _reading_scan_sprites(
-            self.tk_img_idle_glasses, self._reading_glasses_dir_sprites
+        self._reading_glasses_sprites = (
+            default_glasses["scan"]
+            if default_glasses
+            else _reading_scan_sprites(
+                self.tk_img_idle_glasses, self._reading_glasses_dir_sprites
+            )
         )
         self._reading_glasses_page_sprites = (
-            photo(self.img_idle_glasses_page),
-            photo(self.img_idle_glasses_page_2),
+            default_glasses["pages"]
+            if default_glasses
+            else (
+                photo(self.img_idle_glasses_page),
+                photo(self.img_idle_glasses_page_2),
+            )
         )
         self._magician_sprites = (self.tk_img_magic, self.tk_img_magic_2)
         self._magician_frame = 0
@@ -826,6 +884,7 @@ class FloatingAssistant(
         self.tk_img_sleep3 = photo(self.img_sleep3)
         self.tk_img_sleep2 = photo(self.img_sleep2)
         self.tk_img_sleep1 = photo(self.img_sleep1)
+        self.tk_img_sleep_peaking = photo(self.img_sleep_peaking)
         self.tk_img_talking = photo(self.img_talking)
         self.tk_img_talking2 = photo(self.img_talking2)
         self.tk_img_thinking = photo(self.img_thinking)
@@ -843,6 +902,57 @@ class FloatingAssistant(
         if isinstance(cache, dict):
             cache.clear()
         self._surf_tk_image = None
+
+    def _build_reading_variants(
+        self, directory, *, prefix, default_center, fallback, scale
+    ):
+        """Build {color: {"dir", "scan", "pages"}} from color-variant folders.
+
+        Each subfolder of *directory* (e.g. ``IdleBlue``) is one book color;
+        top-level files form the unnamed default variant. Missing sprites
+        inherit *default_center* / the shared fallback like before.
+        """
+
+        def photo(img):
+            return _photo_from_pil(img, scale)
+
+        variants = {}
+        for color, stems in list_reading_color_variants(directory).items():
+            center_stem = prefix
+            center_path = stems.get(center_stem)
+            center_img = (
+                _open_sprite(center_path, fallback) if center_path else default_center
+            )
+            dir_sprites = {"center": photo(center_img)}
+            for stem, path in stems.items():
+                direction = reading_direction_from_stem(stem)
+                if direction is None or direction == "center":
+                    continue
+                dir_sprites[direction] = photo(_open_sprite(path, fallback))
+            scan = _reading_scan_sprites(photo(center_img), dir_sprites)
+            page_paths = [
+                stems[s]
+                for s in sorted(stems)
+                if s.startswith(prefix) and s[len(prefix) :] in ("Page", "Page2")
+            ]
+            pages = tuple(photo(_open_sprite(p, fallback)) for p in page_paths[:2])
+            variants[color or "default"] = {
+                "dir": dir_sprites,
+                "scan": scan,
+                "pages": pages,
+            }
+        return variants
+
+    @staticmethod
+    def _pick_reading_variant(variants):
+        """Prefer the Green variant (book's original color), then default."""
+        if not variants:
+            return None
+        return (
+            variants.get("Green")
+            or variants.get("default")
+            or variants[next(iter(sorted(variants)))]
+        )
 
     def _sprite_pixel_size(self) -> tuple[int, int]:
         """Return the on-screen sprite size in pixels (DPI-scaled)."""

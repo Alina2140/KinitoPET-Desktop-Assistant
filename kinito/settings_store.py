@@ -20,6 +20,9 @@ DEFAULT_BOOL_SETTINGS: dict[str, bool] = {
     "ambient_reminders_enabled": True,
     "app_awareness_enabled": True,
     "screen_comments_enabled": True,
+    "sticky_notes_recall_enabled": True,
+    "terminal_enabled": True,
+    "paint_requests_enabled": True,
     "paint_recall_enabled": True,
     "snoring_enabled": True,
     "sleep_talk_enabled": True,
@@ -33,6 +36,7 @@ DEFAULT_BOOL_SETTINGS: dict[str, bool] = {
     "mood_system_enabled": True,
     "color_guess_voice_enabled": True,
     "trivia_recap_enabled": True,
+    "tetris_grid_enabled": False,
 }
 
 # Integer settings (clamped on load/save).
@@ -46,6 +50,7 @@ DEFAULT_INT_SETTINGS: dict[str, int] = {
 DEFAULT_COLOR_SETTINGS: dict[str, str] = {
     "snake_color": "#22c55e",
     "connect_four_color": "#7c3aed",
+    "battleships_color": "#7c3aed",
     "tic_tac_toe_color": "#7c3aed",
 }
 

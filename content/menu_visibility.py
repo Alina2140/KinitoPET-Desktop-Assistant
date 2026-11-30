@@ -104,6 +104,39 @@ MENU_VISIBILITY_SECTIONS: tuple[tuple[str, tuple[MenuEntry, ...]], ...] = (
                 ),
             ),
             (
+                "settings.paint_requests",
+                "Paint Requests",
+                frozenset(
+                    {
+                        dlg.BUTTON_PAINT_REQUESTS,
+                        dlg.BUTTON_PAINT_REQUESTS_ON,
+                        dlg.BUTTON_PAINT_REQUESTS_OFF,
+                    }
+                ),
+            ),
+            (
+                "settings.terminal",
+                "Terminal",
+                frozenset(
+                    {
+                        dlg.BUTTON_TERMINAL,
+                        dlg.BUTTON_TERMINAL_ON,
+                        dlg.BUTTON_TERMINAL_OFF,
+                    }
+                ),
+            ),
+            (
+                "settings.sticky_notes_recall",
+                "Sticky Note Popups",
+                frozenset(
+                    {
+                        dlg.BUTTON_STICKY_NOTES_RECALL,
+                        dlg.BUTTON_STICKY_NOTES_RECALL_ON,
+                        dlg.BUTTON_STICKY_NOTES_RECALL_OFF,
+                    }
+                ),
+            ),
+            (
                 "settings.snoring",
                 "Snoring",
                 frozenset({dlg.BUTTON_SNORING_ON, dlg.BUTTON_SNORING_OFF}),
@@ -283,6 +316,7 @@ MENU_VISIBILITY_SECTIONS: tuple[tuple[str, tuple[MenuEntry, ...]], ...] = (
             ("actions.game", "Play Game", frozenset({dlg.BUTTON_PLAY_GAME})),
             ("actions.paint", "Paint", frozenset({dlg.BUTTON_PAINT})),
             ("actions.hug", "Hug", frozenset({dlg.BUTTON_GIVE_HUG})),
+            ("actions.sticky_notes", "Sticky Notes", frozenset({dlg.BUTTON_STICKY_NOTES})),
             ("actions.back", "Back", frozenset({dlg.BUTTON_BACK})),
         ),
     ),
