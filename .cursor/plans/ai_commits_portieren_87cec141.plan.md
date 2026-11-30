@@ -250,8 +250,18 @@ Arbeitsplan: `~/.devin/plans/plan-282bf4382dc5d73a.md` (9 Phasen, commitweise mi
 
 **Phase 1 ABGESCHLOSSEN** — Commits `5c9f635` + `87e2932`, 1818 Tests grün.
 
-**Phase 2 ABGESCHLOSSEN** — Commit für Mood/Reading erstellt; `1fb9481` geskippt (LLM-only).
-**Phasen 3–9: noch nicht begonnen** (siehe Plan-Datei für Hash-Listen).
+**Phase 2 ABGESCHLOSSEN** — Commit `37df554` + Plan-Commit `5b1eced`; `1fb9481` geskippt (LLM-only).
+
+**Phase 3 ABGESCHLOSSEN** — Commit `c6ce2a5`, 1872 Tests grün:
+- `0ca594a`/`a104f76` Connect Four: variable Boardgröße + `ColorSettingsMixin`-Farben
+- `686a81a`/`73f0883`/`7d5ac55` Minesweeper: UI-Style, Best-Time/Streak via `scores.py`
+- `a2d3aee`/`210582a` Tic-Tac-Toe: Spieler-Farben, Winning-Line, Rainbow-Option
+- `7292ff8`/`8cf462e`/`c0e4176` Snake: langsamer, dunklerer Kopf (`snake_palette`), crunch.wav + Credits
+- `68281c0` Tetris-Preview zentriert
+- `a9d3860`/`ba89634` Coin/Dice: gezeichnete Faces auf Buttons (`coin_dice_ui.py`, `show_response_buttons(images=…)`)
+- `c51848e`/`1e58c29` Keep-Away-Surf bei annoyed/angry + Interrupt-Mood beim Surfen
+
+**Phasen 4–9: noch nicht begonnen** (siehe Plan-Datei für Hash-Listen).
 
 ### Port-Konventionen (wichtig)
 - AI-Clone: `ai-info/KinitoPet-Desktop-Assistant-AI` auf `2a38f3f`; Diffs via `git show <hash>` dort
