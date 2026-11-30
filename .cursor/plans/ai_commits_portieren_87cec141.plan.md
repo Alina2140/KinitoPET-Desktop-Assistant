@@ -250,7 +250,21 @@ Arbeitsplan: `~/.devin/plans/plan-282bf4382dc5d73a.md` (9 Phasen, commitweise mi
 
 **Phase 1 ABGESCHLOSSEN** — Commits `5c9f635` + `87e2932`, 1818 Tests grün.
 
-**Phasen 2–9: noch nicht begonnen** (siehe Plan-Datei für Hash-Listen).
+**Phase 2 (Mood & Reading) — TEILWEISE** (Teilcommit vorhanden):
+- [x] `3cc9d3d` welcome/goodbye by mood (app.py + startup/goodbye BY_MOOD)
+- [x] `1dedb0b` fancy by mood
+- [x] `f7e2d83` Content-Pools kopiert + `dialogue.py` BY_MOOD-Blöcke (BIRTHDAY_CONGRATS/BROWSER_CLOSE/STORY_QUESTIONS/JOKES) + `questions.py`/`paint_lines.py` BY_MOOD + mood-aware Caller-Dateien (browser, games/*, music) + `test_mood_lines_extra.py`
+  - OFFEN: Wiring-Hunks in DIFF-Dateien: `dialog_registry.py`, `app.py`, `features/ads.py`, `features/camera.py`(check need), `features/content.py`, `features/nudges.py`, `features/paint.py`, `features/screen_comments.py`, `features/window_grab.py`, `movement.py`, `snake_ui.py`, `tetris_ui.py` — `git show f7e2d83 -- <file>` hunks prüfen (mood/intensity args an Line-Picks)
+- [ ] `069f2bf` mood on interrupt (mood.py, speech.py, app.py, movement.py, dialogue.py, test_mood.py; llm.py/speech_chat.py skippen)
+- [ ] `39e2168` reading animation (sprites Reading/Idle2Left etc., assets.py, app.py, movement.py, tests)
+- [ ] `053ddf8` reading mouse follow + sprite renames + `content/reading_interrupt_lines.py`
+- [ ] `4c58577` move-away-when-reading (movement.py + tests)
+- [ ] `7a512a2` fancy animation end fix (content.py + test_content_mixin)
+- [ ] `1fb9481` SKIP inhaltlich — nur llm_prompts/question_planner (AI-only)
+- [~] `3bcd7aa` special_days.py + tests kopiert; OFFEN: app.py + content.py Hunks (missed-day Registrierung/Kommentare, `SPECIAL_DAY_MISSED_*` Lines in dialogue.py)
+- [x] `8f552a9` allowed_sites.py kopiert
+
+**Phasen 3–9: noch nicht begonnen** (siehe Plan-Datei für Hash-Listen).
 
 ### Port-Konventionen (wichtig)
 - AI-Clone: `ai-info/KinitoPet-Desktop-Assistant-AI` auf `2a38f3f`; Diffs via `git show <hash>` dort
