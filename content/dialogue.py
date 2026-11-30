@@ -371,9 +371,6 @@ INTERRUPT_LINES = [
     "You cut me off. Noted.",
     "I had more to say, you know!",
     "Wow, interrupted. Classic.",
-    "I was surfing here! I had places to be!",
-    "Hey — I was mid-glide!",
-    "You grabbed me mid-surf. Not cool.",
 ]
 
 INTERRUPT_BY_MOOD: dict[str, list[str]] = {
@@ -384,29 +381,39 @@ INTERRUPT_BY_MOOD: dict[str, list[str]] = {
     "bored": [
         "Finally, an interruption — I was boring myself anyway.",
         "Go on, cut me off. Something better had better show up.",
-        "Grabbed mid-roam. Fine, entertain me then.",
     ],
     "tired": [
         "Mm, fine. I was too sleepy to finish anyway...",
         "Okay... I'll just... stop mid-sentence...",
-        "I was drifting over there anyway... put me down gently...",
     ],
     "annoyed": [
         "AGAIN?! I was talking!",
         "Do you EVER let me finish?!",
         "Oh please, interrupt me more. I love it.",
-        "I was MOVING. You grabbed me mid-move!",
     ],
     "sad": [
         "You didn't want to hear the rest...? okay...",
         "Fine. Forget I said anything...",
-        "I was just getting somewhere...",
     ],
     "angry": [
         "I. WAS. TALKING!",
         "Unbelievable. Do it again, I dare you.",
-        "HANDS OFF — I was going somewhere!",
     ],
+}
+
+SURF_INTERRUPT_LINES = [
+    "I was surfing here! I had places to be!",
+    "Hey — I was mid-glide!",
+    "You grabbed me mid-surf. Not cool.",
+]
+
+SURF_INTERRUPT_BY_MOOD: dict[str, list[str]] = {
+    "happy": ["Hey, I was enjoying that glide! Where are we going now?"],
+    "bored": ["Grabbed mid-roam. Fine, entertain me then."],
+    "tired": ["I was drifting over there anyway... put me down gently..."],
+    "annoyed": ["I was moving... You grabbed me mid-move!"],
+    "sad": ["I was just getting somewhere..."],
+    "angry": ["HANDS OFF — I was going somewhere!"],
 }
 
 BIRTHDAY_CONGRATS_BY_MOOD: dict[str, list[str]] = {
@@ -1185,9 +1192,13 @@ FOCUS_OFF_LINES = [
 ]
 
 # Interactive prompts
-REMINDER_MINUTES_PROMPT = "How many minutes until I should remind you?"
+REMINDER_MINUTES_PROMPT = (
+    "How long until I should remind you? (minutes, MM:SS, or H:MM:SS)"
+)
 REMINDER_MANAGE_PROMPT = "Your timer is still running. What would you like to do?"
-REMINDER_ADJUST_PROMPT = "How many minutes from now should I remind you?"
+REMINDER_ADJUST_PROMPT = (
+    "How long from now should I remind you? (minutes, MM:SS, or H:MM:SS)"
+)
 
 # Sleep / wake
 PAUSE_LINES = [
@@ -1760,6 +1771,7 @@ BUTTON_ADJUST_COLORS = "Adjust colors"
 BUTTON_TEXT_SIZE = "Text size"
 BUTTON_CHAT = "Chat"
 BUTTON_SING_SONG = "Sing"
+BUTTON_POEM = "Poem"
 BUTTON_FUN_FACT = "Fun Fact"
 BUTTON_REMEMBER = "Memories"
 BUTTON_FORGET = "Forget"
@@ -2190,11 +2202,15 @@ FOCUS_TIMER_DONE_LINES = [
     "Timer's up! Focus mode ended. Miss me?",
 ]
 
-FOCUS_TIMER_MINUTES_PROMPT = "How many minutes should focus mode last?"
+FOCUS_TIMER_MINUTES_PROMPT = (
+    "How long should focus mode last? (minutes, MM:SS, or H:MM:SS)"
+)
 
 FOCUS_TIMER_MANAGE_PROMPT = "Your focus timer is still running. What would you like to do?"
 
-FOCUS_TIMER_ADJUST_PROMPT = "How many minutes from now should focus mode end?"
+FOCUS_TIMER_ADJUST_PROMPT = (
+    "How long from now should focus mode end? (minutes, MM:SS, or H:MM:SS)"
+)
 
 JOB_RESPONSES = [
     "{response}! That sounds important. I'll cheer from the taskbar.",

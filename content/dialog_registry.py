@@ -59,6 +59,13 @@ class DialogSpec:
 def find_dialog_spec(text: str) -> DialogSpec | None:
     """Return the first DialogSpec whose marker appears in *text* (case-insensitive)."""
     text_lower = text.lower()
+    retry_tails = (
+        tail.lower()
+        for pool in game_lines.GAME_PLAY_AGAIN_BY_MOOD.values()
+        for tail in pool
+    )
+    if any(text_lower.rstrip().endswith(tail) for tail in retry_tails):
+        return next(spec for spec in DIALOG_SPECS if spec.marker == dlg.GAME_PLAY_AGAIN_MARKER)
     for spec in DIALOG_SPECS:
         if spec.marker.lower() in text_lower:
             return spec
@@ -351,6 +358,7 @@ def actions_options_for(app) -> list[str]:
             dlg.BUTTON_TELL_TIME,
             dlg.BUTTON_KNOWN_SINCE,
             dlg.BUTTON_SING_SONG,
+            dlg.BUTTON_POEM,
             dlg.BUTTON_FUN_FACT,
             dlg.BUTTON_VISIT_WEBSITE,
             music_label,
@@ -774,6 +782,7 @@ def _menu_action_handlers() -> dict[str, Handler]:
         dlg.BUTTON_BROWSER_KINITO: lambda a: a.toggle_browser_mode(),
         dlg.BUTTON_TURN_ON_OFF: _open_settings_toggles_menu,
         dlg.BUTTON_SING_SONG: lambda a: a.say_random_poem(),
+        dlg.BUTTON_POEM: lambda a: a.say_random_poem(),
         dlg.BUTTON_FUN_FACT: lambda a: a.say_random_fact(),
         dlg.BUTTON_REMEMBER: lambda a: a.open_memory_editor(),
         dlg.BUTTON_FORGET: lambda a: a.forget_memory(),
@@ -871,12 +880,12 @@ def _handle_credits(app, response: str) -> None:
 
 
 def _handle_reminder(app, response: str) -> None:
-    """Parse minutes from the reminder textbox and start the timer."""
+    """Parse the duration from the reminder textbox and start the timer."""
     app.set_reminder(f"{response}")
 
 
 def _handle_reminder_adjust(app, response: str) -> None:
-    """Parse minutes from the adjust dialog and restart the timer."""
+    """Parse the duration from the adjust dialog and restart the timer."""
     app.adjust_reminder(f"{response}")
 
 
@@ -889,12 +898,12 @@ def _handle_reminder_manage(app, response: str) -> None:
 
 
 def _handle_focus_timer(app, response: str) -> None:
-    """Parse minutes from the focus-timer textbox and start the countdown."""
+    """Parse the duration from the focus-timer textbox and start the countdown."""
     app.set_focus_timer(f"{response}")
 
 
 def _handle_focus_timer_adjust(app, response: str) -> None:
-    """Parse minutes from the adjust dialog and restart the focus timer."""
+    """Parse the duration from the adjust dialog and restart the focus timer."""
     app.adjust_focus_timer(f"{response}")
 
 
@@ -1151,7 +1160,7 @@ def _handle_coin_flip(app, response: str) -> None:
     else:
         line = game_lines.pick_game_line(app, game_lines.COIN_LOSE_LINES, "lose").format(**fmt)
         _report_game_outcome(app, GAME_KINITO_WIN)
-    _offer_play_again(app, line, lambda a: a.start_coin_dice())
+    _offer_play_again(app, line, lambda a: a.speak(dlg.COIN_FLIP_QUESTION, 45, True))
 
 
 def _handle_dice_guess(app, response: str) -> None:
@@ -1169,7 +1178,7 @@ def _handle_dice_guess(app, response: str) -> None:
     else:
         line = game_lines.pick_game_line(app, game_lines.DICE_LOSE_LINES, "lose").format(**fmt)
         _report_game_outcome(app, GAME_KINITO_WIN)
-    _offer_play_again(app, line, lambda a: a.start_coin_dice())
+    _offer_play_again(app, line, lambda a: a.speak(dlg.DICE_GUESS_QUESTION, 45, True))
 
 
 def _handle_magic_8_ball(app, response: str) -> None:
@@ -1289,7 +1298,7 @@ def _handle_rps(app, response: str) -> None:
     else:
         line = game_lines.pick_game_line(app, game_lines.RPS_DRAW_LINES, "draw").format(**fmt)
         _report_game_outcome(app, GAME_DRAW)
-    app.speak(line)
+    _offer_play_again(app, line, lambda a: a.start_rock_paper_scissors())
 
 
 def _handle_number_guess(app, response: str) -> None:
@@ -1333,14 +1342,14 @@ def _handle_number_guess(app, response: str) -> None:
         )
         line = dlg.pick_line(pool).format(**fmt)
         _report_game_outcome(app, GAME_PLAYER_WIN)
-        app.speak(line)
+        _offer_play_again(app, line, lambda a: a.start_number_guess())
         return
 
     if app._number_guess_attempts >= MAX_ATTEMPTS:
         app._number_guess_target = None
         line = game_lines.pick_game_line(app, game_lines.NUMBER_GUESS_GIVE_UP_LINES, "lose").format(answer=target)
         _report_game_outcome(app, GAME_KINITO_WIN)
-        app.speak(line)
+        _offer_play_again(app, line, lambda a: a.start_number_guess())
         return
 
     if result == "higher":

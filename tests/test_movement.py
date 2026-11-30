@@ -728,6 +728,55 @@ def test_surf_sprite_for_movement_uses_direction(movement):
     assert movement._surf_sprite_for_movement(0) == "surf_right"
 
 
+def test_hug_start_during_thinking_does_not_restore_thinking_frame(movement):
+    movement.talking = True
+    movement._talk_sprite_mode = "thinking"
+    movement._fancy_mode = False
+    movement.tk_img_thinking = "think_a"
+    movement.tk_img_thinking2 = "think_b"
+    movement.change_sprite = MagicMock()
+
+    def start_hug(_seconds):
+        movement._hug_mode = True
+        movement._talk_sprite_mode = "talking"
+        movement.change_sprite("hug")
+
+    with patch("kinito.movement.time.sleep", side_effect=start_hug):
+        movement._idle_animation_tick()
+
+    assert [call.args[0] for call in movement.change_sprite.call_args_list] == ["think_a", "hug"]
+
+
+def test_new_speech_during_thinking_drops_stale_frame(movement):
+    movement.talking = True
+    movement._speech_epoch = 1
+    movement._talk_sprite_mode = "thinking"
+    movement._fancy_mode = False
+    movement.tk_img_thinking = "think_a"
+    movement.tk_img_thinking2 = "think_b"
+    movement.change_sprite = MagicMock()
+
+    def start_new_speech(_seconds):
+        movement._speech_epoch = 2
+
+    with patch("kinito.movement.time.sleep", side_effect=start_new_speech):
+        movement._idle_animation_tick()
+
+    movement.change_sprite.assert_called_once_with("think_a")
+
+
+def test_creepy_poem_uses_static_standing_sprite(movement):
+    movement.talking = True
+    movement._talk_sprite_mode = "standing"
+    movement.tk_img_normal = "normal"
+    movement.change_sprite = MagicMock()
+
+    with patch("kinito.movement.time.sleep"):
+        movement._idle_animation_tick()
+
+    movement.change_sprite.assert_called_once_with("normal")
+
+
 def test_talking_sprite_pair_switches_with_mode(movement):
     movement.tk_img_talking = "talk_a"
     movement.tk_img_talking2 = "talk_b"
@@ -987,6 +1036,7 @@ def test_maybe_play_reading_page_turn_plays_when_active(movement):
     movement._reading_idle_active = True
     movement._reading_idle_session = 1
     movement._is_reading_idle_active = MagicMock(return_value=True)
+    movement.panel.cget = MagicMock(return_value="idle2")
 
     with (
         patch("kinito.movement.random.random", return_value=0.0),
@@ -1022,6 +1072,28 @@ def test_maybe_play_reading_page_turn_without_page_sprites_still_plays_sound(mov
 
     movement.play_sfx.assert_called_once()
     movement.change_sprite.assert_not_called()
+
+
+def test_maybe_play_reading_page_turn_skips_when_sprite_taken_over(movement):
+    """No page-turn sound while a non-reading sprite is on screen (menu answer)."""
+    movement.play_sfx = MagicMock()
+    movement.change_sprite = MagicMock()
+    movement._reading_idle_active = True
+    movement._reading_idle_session = 1
+    movement._is_reading_idle_active = MagicMock(return_value=True)
+    movement.panel.cget = MagicMock(return_value="talking_sprite")
+
+    with patch("kinito.movement.random.random", return_value=0.0):
+        assert (
+            movement._maybe_play_reading_page_turn(
+                1,
+                page_sprites=("page1",),
+                restore_sprite="idle2",
+            )
+            is False
+        )
+
+    movement.play_sfx.assert_not_called()
 
 
 def test_pick_normal_idle_sprite_prefers_default(movement):

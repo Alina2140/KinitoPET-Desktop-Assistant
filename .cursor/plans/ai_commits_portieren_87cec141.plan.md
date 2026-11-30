@@ -276,7 +276,28 @@ Arbeitsplan: `~/.devin/plans/plan-282bf4382dc5d73a.md` (9 Phasen, commitweise mi
 - `b5e9881` ADAPT: `_submit_audio_task`-Audio-Worker (play_sfx/play_mp3/stops), TTS-Teardown-Daemon, SendMessageTimeoutW/IsHungAppWindow in app_context+window_targets, `_speech_thread`-Join-Fix. ollama_client-Hunks geskippt.
 - `fd6163b` Nudge-Test wraplength statt Pixel, `74a7cd3` RPS-Hand-Symbole ✊✋✌ (+move_names-Mapping)
 
-**Phasen 6–9: noch nicht begonnen** (siehe Plan-Datei für Hash-Listen).
+**Phase 6 ABGESCHLOSSEN** — Commit `00bb532`, 1996 Tests grün:
+- `6473c33` Notes-Listen/Checklisten (•, 1., ☐/☑, Enter/Tab/Click)
+- `544ed71` Surf-Serialisierung (`_surf_move_token`, `_run_surf_movement`, Stall-Timeout)
+- `c64b13b` `browser_use_system`-Setting + webbrowser-Fehlerlinie; `bf61f45` kaputte Links
+- `4e1d735` Sprite beim Menü-Öffnen behalten (preserve_sprite bei Dialogen)
+- `262458a` Text-Size-Setting (8–24) + `clamp_text_size` + `text_settings.py`
+- `020b956` ADAPT: Hug-Frames-Animation, `_begin_hug_after_speech`, SPEECH_LOCK_TIMEOUT_S=2.0, `end_hug` bei Bubble-Close. llm.py/`ai_hint`/`_activate_pending_visuals`→HugMixin, test_llm_mixin geskippt.
+- `12ecbc6` Thinking2.png; Fix: `PLAYER_FOCUS_ON_LINES`-Poolname
+- `e299650`/`2b6a4a0`/`619ecd5`/`3f45eb7`/`91944c3`/`726776f`/`4079a5f`/`7955766`/`0bb5649`/`2072365`/`29c9143`/`e61696a` = AI-only SKIPs (bereits im Plan)
+
+**Phase 7 ABGESCHLOSSEN** — Commit siehe unten, 2034 Tests grün:
+- `19a22a2`/`e9d39f5` Retry-Menüs Quick Games (RPS/Number/Dice/Coin) + mood-Retry-Suffixe; `find_dialog_spec` erkennt `GAME_PLAY_AGAIN_BY_MOOD`-Suffixe; `_cancel_quick_game` räumt Spielzustand bei Menü/Bubble-Close
+- `578229b` Hug-Feinschliff: stale thinking/talking-Frames blockiert (`_speech_epoch`/`_talk_sprite_mode`-Check in `_idle_animation_tick`)
+- `9d0a644` Menü-Klicks ohne Interrupt-Lines (`find_dialog_spec`-Check auf Menu-Marker in `_maybe_notice_interruption`); Surf-Interrupts nutzen `SURF_INTERRUPT_*`-Pools, Context bleibt über spätere Speech erhalten
+- `acdec7f` Standing-Sprite bei Creepy-Poem (`_talk_sprite_mode == "standing"` bei `long_bubble`+Whisper-Voice)
+- `35618d6` `BUTTON_POEM` "Poem" im Actions-Menü (+menu_visibility, Handlers)
+- `955112b` Begleitmusik endet mit Bubble: `ACCOMPANIMENT_FADE_MS=1500`, `_bubble_fade_timer`, `fade_speech_accompaniment_music` in app.py
+- `62b9e04` Timer-Dauer-Parsing: `_parse_reminder_duration` (MM:SS, H:MM:SS, h/m/s-Suffixe, bare Zahl=Minuten); Prompts aktualisiert
+- `c043813` Pageturn-Sound-Guards: `_reading_sprite_on_screen`, busy-Checks in `_run_surf_movement`/Mouse-Follow-Think
+- `1be8141` Bubble-Härtung: Try/Except um Creation+Dialog-UI (Text-only-Fallback), Reveal-Retry bis 6× (`BUBBLE_REVEAL_MAX_ATTEMPTS`), `_abandon_speech_bubble` gegen unsichtbare Ghosts, `_has_active_speech_bubble` überall
+
+**Phasen 8–9: noch nicht begonnen** (siehe Plan-Datei für Hash-Listen).
 
 ### Port-Konventionen (wichtig)
 - AI-Clone: `ai-info/KinitoPet-Desktop-Assistant-AI` auf `2a38f3f`; Diffs via `git show <hash>` dort

@@ -1,3 +1,4 @@
+import threading
 from unittest.mock import MagicMock
 
 import pytest
@@ -57,3 +58,17 @@ def test_cancel_bubble_close_timer(speech):
     speech._cancel_bubble_close_timer()
     speech.root.after_cancel.assert_called_once_with(99)
     assert speech._bubble_close_timer is None
+
+
+@pytest.mark.parametrize("whisper", [True, False])
+def test_poem_sprite_mode(speech, whisper):
+    speech._speech_epoch = 0
+    speech._speech_lock = threading.Lock()
+    speech._run_tts = MagicMock(return_value=True)
+    voices = speech.VOICE_WHISPER_CANDIDATES if whisper else speech.VOICE_NORMAL_CANDIDATES
+
+    speech.speak("poem line", long_bubble=True, voice_candidates=voices)
+    speech._speech_thread.join(timeout=2)
+
+    assert not speech._speech_thread.is_alive()
+    assert speech._talk_sprite_mode == ("standing" if whisper else "talking")

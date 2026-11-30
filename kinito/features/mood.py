@@ -322,10 +322,38 @@ class MoodMixin:
         """Chance to grumble a line when the user cuts Kinito off."""
         if not self.is_mood_system_enabled() or not self._is_busy_mid_activity():
             return
-        if random.random() < self._INTERRUPT_LINE_CHANCE:
-            self._schedule_interrupt_grumble()
+        title = getattr(self, "_speech_bubble_title", None)
+        if callable(title):
+            from content import dialogue as dlg
+            from content.dialog_registry import find_dialog_spec
 
-    def _schedule_interrupt_grumble(self, poll_count: int = 0) -> None:
+            spec = find_dialog_spec(title())
+            if spec is not None and spec.marker in {
+                dlg.MENU_PROMPT,
+                dlg.MODES_MENU_MARKER,
+                dlg.SETTINGS_MENU_MARKER,
+                dlg.SETTINGS_TOGGLES_MARKER,
+                dlg.ACTIONS_MENU_MARKER,
+                dlg.SFX_VOLUME_MENU_MARKER,
+                dlg.SFX_VOLUME_MARKER,
+                dlg.TTS_VOLUME_MARKER,
+                dlg.GAME_PICKER_MARKER,
+                dlg.QUICK_GAMES_MARKER,
+                dlg.BOARD_GAMES_MARKER,
+                dlg.COIN_DICE_MARKER,
+                dlg.PAINT_PICKER_MARKER,
+                dlg.STICKY_NOTES_PICKER_MARKER,
+            }:
+                return
+        if random.random() < self._INTERRUPT_LINE_CHANCE:
+            activity = (
+                "speech"
+                if getattr(self, "talking", False) or getattr(self, "_ai_generating", False)
+                else "surf"
+            )
+            self._schedule_interrupt_grumble(activity=activity)
+
+    def _schedule_interrupt_grumble(self, poll_count: int = 0, *, activity: str = "speech") -> None:
         """Speak a grumble once Kinito is idle again after being interrupted."""
         busy = getattr(self, "_is_busy_with_speech", None)
         if callable(busy) and not busy():
@@ -333,8 +361,8 @@ class MoodMixin:
             from content.mood_lines import pick_mood_aware_line
 
             line = pick_mood_aware_line(
-                dlg.INTERRUPT_LINES,
-                dlg.INTERRUPT_BY_MOOD,
+                dlg.SURF_INTERRUPT_LINES if activity == "surf" else dlg.INTERRUPT_LINES,
+                dlg.SURF_INTERRUPT_BY_MOOD if activity == "surf" else dlg.INTERRUPT_BY_MOOD,
                 mood=self.get_mood(),
                 intensity=self.get_mood_intensity(),
             )
@@ -349,7 +377,7 @@ class MoodMixin:
             return
         root.after(
             self._INTERRUPT_GRUMBLE_POLL_MS,
-            lambda: self._schedule_interrupt_grumble(poll_count + 1),
+            lambda: self._schedule_interrupt_grumble(poll_count + 1, activity=activity),
         )
 
     def shift_mood(
