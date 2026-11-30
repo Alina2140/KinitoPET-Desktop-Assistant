@@ -82,9 +82,33 @@ def apply_dialog_ui(app, spec: DialogSpec) -> None:
             buttons = actions_options_for(app)
         else:
             buttons = list(spec.ui.buttons)
-        app.show_response_buttons(buttons)
+        images = _button_images_for(app, spec, buttons)
+        app.show_response_buttons(buttons, images=images)
     elif spec.ui.kind == "textbox":
         app.show_response_textbox(spec.ui.textbox_prompt or spec.marker)
+
+
+def _button_images_for(app, spec, buttons):
+    """Return label -> image for dialogs with drawn button icons (else empty)."""
+    if spec.marker == dlg.DICE_GUESS_MARKER:
+        from kinito.features.games.coin_dice_ui import dice_face_image
+
+        images = {}
+        for index, label in enumerate(buttons, start=1):
+            image = dice_face_image(app.root, index)
+            if image is not None:
+                images[label] = image
+        return images
+    if spec.marker == dlg.COIN_FLIP_MARKER:
+        from kinito.features.games.coin_dice_ui import coin_face_image
+
+        images = {}
+        for label in buttons:
+            image = coin_face_image(app.root, label.lower())
+            if image is not None:
+                images[label] = image
+        return images
+    return {}
 
 
 def _visible_menu_buttons(app, buttons: list[str]) -> list[str]:
@@ -777,6 +801,7 @@ def _handle_credits(app, response: str) -> None:
     links = {
         dlg.BUTTON_CREDITS_STEAM: credits.CREDITS_URL_STEAM,
         dlg.BUTTON_CREDITS_GITHUB: credits.CREDITS_URL_GITHUB,
+        dlg.BUTTON_CREDITS_SNAKE_SOUND: credits.CREDITS_URL_SNAKE_SOUND,
     }
     url = links.get(response)
     if url:
@@ -1323,6 +1348,7 @@ DIALOG_SPECS: tuple[DialogSpec, ...] = (
             buttons=(
                 dlg.BUTTON_CREDITS_STEAM,
                 dlg.BUTTON_CREDITS_GITHUB,
+                dlg.BUTTON_CREDITS_SNAKE_SOUND,
                 dlg.BUTTON_OKAY,
             ),
         ),

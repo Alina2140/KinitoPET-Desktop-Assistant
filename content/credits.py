@@ -6,6 +6,7 @@ CREDITS_URL_STEAM = "https://store.steampowered.com/app/2075070/KinitoPET/"
 CREDITS_URL_GITHUB = "https://github.com/TimTamCoder/KinitoPET-Python-Virtual-Assistant"
 CREDITS_URL_EMOJIS = "https://kuteken.itch.io/pixel-art-emoji"
 CREDITS_URL_SPRITERS = "https://www.spriters-resource.com/pc_computer/kinitopet/"
+CREDITS_URL_SNAKE_SOUND = "https://github.com/clear-code-projects/Snake"
 
 CREDITS_TEXT = (
     f"{CREDITS_MARKER}!\n\n"

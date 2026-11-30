@@ -89,6 +89,7 @@ from kinito.features.games.tetris import (
     tick_delay_ms as tetris_tick_delay_ms,
 )
 from kinito.features.games.tic_tac_toe import (
+    winning_line,
     EMPTY,
     KINITO,
     PLAYER,
@@ -308,6 +309,27 @@ def test_battleships_lose_when_out_of_shots():
     assert results[-1] == "lose"
     assert state["finished"] is True
     assert not all_sunk(state)
+
+
+def test_connect_four_custom_board_sizes():
+    for cols, rows in ((9, 7), (11, 8)):
+        board = c4.new_board(rows, cols)
+        assert len(board) == rows and len(board[0]) == cols
+        assert c4.drop_disc(board, cols - 1, c4.PLAYER, rows, cols) == (rows - 1, cols - 1)
+        assert c4.valid_columns(board, cols) == list(range(cols))
+        # Fill a diagonal-ish win horizontally on the bottom row.
+        board2 = c4.new_board(rows, cols)
+        for col in range(4):
+            c4.drop_disc(board2, col, c4.PLAYER, rows, cols)
+        assert c4.check_winner(board2, rows, cols) == c4.PLAYER
+
+
+def test_connect_four_ai_works_on_big_board():
+    board = c4.new_board(7, 9)
+    for col in range(3):
+        c4.drop_disc(board, col, c4.KINITO, 7, 9)
+    col = c4.choose_ai_column(board, rows=7, cols=9)
+    assert col == 3
 
 
 def test_connect_four_drop_stacks_from_bottom():
@@ -849,3 +871,34 @@ def test_color_guess_ignored_after_win_or_invalid():
     cg.apply_guess(state, wrong)
     assert cg.apply_guess(state, wrong) == "ignored"
 
+
+def test_ttt_winning_line_indices():
+    board = [EMPTY] * 3 + [KINITO] * 3 + [EMPTY] * 3
+    assert winning_line(board) == (3, 4, 5)
+    board = list(board)
+    board[4] = PLAYER
+    assert winning_line(board) is None
+    board = [PLAYER, EMPTY, EMPTY, EMPTY, PLAYER, EMPTY, EMPTY, EMPTY, PLAYER]
+    assert winning_line(board) == (0, 4, 8)
+
+
+def test_snake_eating_plays_crunch_sound():
+    from unittest.mock import MagicMock
+
+    from kinito.assets import crunch_file_path
+    from kinito.features.games.snake_ui import SnakeGame
+
+    app = MagicMock()
+    game = SnakeGame.__new__(SnakeGame)
+    game.app = app
+    game.state = snake_game.new_game(rng=random.Random(0))
+    game.state["food"] = (game.state["snake"][0][0] + 1, game.state["snake"][0][1])
+    game.highscore = 0
+    game.canvas = MagicMock()
+    game.status_label = MagicMock()
+    game.window = MagicMock()
+    game._running = True
+
+    game._tick()
+
+    app.play_sfx.assert_called_once_with(crunch_file_path)

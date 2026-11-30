@@ -153,6 +153,7 @@ def test_asset_subdirectories(directory_attr, relative_path):
         ("icon_path_legacy", "Icon.ico", "icons_directory"),
         ("favicon_path", "Favicon.png", "icons_directory"),
         ("minesweeper_flag_icon_path", "flag.png", "icons_directory"),
+        ("crunch_file_path", "crunch.wav", "sounds_directory"),
         ("music_player_play_icon_path", "play.png", "music_player_directory"),
         ("music_player_pause_icon_path", "pause.png", "music_player_directory"),
         (
@@ -358,6 +359,7 @@ def test_packaged_asset_files_exist_on_disk():
         assets.icon_path_legacy,
         assets.favicon_path,
         assets.minesweeper_flag_icon_path,
+        assets.crunch_file_path,
         assets.timer_file_path,
         assets.starttalk_file_path,
         assets.balconexe_directory,

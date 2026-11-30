@@ -334,6 +334,8 @@ class FloatingAssistant(
         )
         self._trivia_recap_enabled = self._settings.get("trivia_recap_enabled", True)
         self._snake_color = self._settings.get_str("snake_color")
+        self._connect_four_color = self._settings.get_str("connect_four_color")
+        self._tic_tac_toe_color = self._settings.get_str("tic_tac_toe_color")
         self._color_settings_window = None
         get_hidden_menu = getattr(self._settings, "get_hidden_menu_buttons", None)
         self._hidden_menu_buttons = (
@@ -478,6 +480,8 @@ class FloatingAssistant(
             ),
             trivia_recap_enabled=bool(getattr(self, "_trivia_recap_enabled", True)),
             snake_color=self.snake_color(),
+            connect_four_color=self.connect_four_color(),
+            tic_tac_toe_color=self.tic_tac_toe_color(),
         )
         set_channel_volumes = getattr(store, "set_sfx_channel_volumes", None)
         if callable(set_channel_volumes):

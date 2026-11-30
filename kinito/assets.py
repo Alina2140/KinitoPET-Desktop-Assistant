@@ -283,6 +283,7 @@ def look_direction_from_delta(dx: float, dy: float, *, deadzone_px: float) -> st
 
 newbeginnings_file_path = os.path.join(sounds_directory, "NewBeginningsPoemEdit.mp3")
 timer_file_path = os.path.join(sounds_directory, "Timer.mp3")
+crunch_file_path = os.path.join(sounds_directory, "crunch.wav")
 tune_file_path = os.path.join(sounds_directory, "TinyTune.mp3")
 starttalk_file_path = os.path.join(sounds_directory, "StartTalking.mp3")
 stoptalk_file_path = os.path.join(sounds_directory, "StopTalking.mp3")

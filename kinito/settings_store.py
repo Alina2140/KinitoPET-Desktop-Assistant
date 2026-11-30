@@ -45,6 +45,8 @@ DEFAULT_INT_SETTINGS: dict[str, int] = {
 # Color settings (#rrggbb); invalid values fall back to the default.
 DEFAULT_COLOR_SETTINGS: dict[str, str] = {
     "snake_color": "#22c55e",
+    "connect_four_color": "#7c3aed",
+    "tic_tac_toe_color": "#7c3aed",
 }
 
 TTS_VOLUME_MIN = 0
