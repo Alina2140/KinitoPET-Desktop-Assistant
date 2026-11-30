@@ -45,6 +45,7 @@ def _menu_app(**kwargs):
     app._screen_comments_enabled = kwargs.get("screen_comments_enabled", True)
     app._paint_recall_enabled = kwargs.get("paint_recall_enabled", True)
     app._snoring_enabled = kwargs.get("snoring_enabled", True)
+    app._sleep_talk_enabled = kwargs.get("sleep_talk_enabled", True)
     app._sound_effects_enabled = kwargs.get("sound_effects_enabled", True)
     app._window_grab_enabled = kwargs.get("window_grab_enabled", True)
     app._tts_enabled = kwargs.get("tts_enabled", True)
@@ -56,6 +57,7 @@ def _menu_app(**kwargs):
     app._special_days_enabled = kwargs.get("special_days_enabled", True)
     app._mood_system_enabled = kwargs.get("mood_system_enabled", True)
     app._color_guess_voice_enabled = kwargs.get("color_guess_voice_enabled", True)
+    app._trivia_recap_enabled = kwargs.get("trivia_recap_enabled", True)
     app._hidden_menu_buttons = kwargs.get("hidden_menu_buttons", set())
     return app
 
@@ -163,6 +165,7 @@ def test_settings_and_actions_options():
         dlg.BUTTON_TTS_VOLUME,
         dlg.BUTTON_SFX_VOLUME,
         dlg.BUTTON_MUSIC_FOLDER,
+        dlg.BUTTON_ADJUST_COLORS,
         dlg.BUTTON_RESET_MOOD,
         dlg.BUTTON_MENU_BUTTONS,
         dlg.BUTTON_REMEMBER,
@@ -176,6 +179,7 @@ def test_settings_and_actions_options():
         dlg.BUTTON_TTS_VOLUME,
         dlg.BUTTON_SFX_VOLUME,
         dlg.BUTTON_MUSIC_FOLDER,
+        dlg.BUTTON_ADJUST_COLORS,
         dlg.BUTTON_RESET_MOOD,
         dlg.BUTTON_MENU_BUTTONS,
         dlg.BUTTON_REMEMBER,
@@ -191,6 +195,7 @@ def test_settings_and_actions_options():
         dlg.BUTTON_SCREEN_COMMENTS_ON,
         dlg.BUTTON_PAINT_RECALL_ON,
         dlg.BUTTON_SNORING_ON,
+        dlg.BUTTON_SLEEP_TALK_ON,
         dlg.BUTTON_SOUND_EFFECTS_ON,
         dlg.BUTTON_WINDOW_PLAY_ON,
         dlg.BUTTON_TTS_ON,
@@ -199,6 +204,7 @@ def test_settings_and_actions_options():
         dlg.BUTTON_SPECIAL_DAYS_ON,
         dlg.BUTTON_MOOD_SYSTEM_ON,
         dlg.BUTTON_COLOR_GUESS_VOICE_ON,
+        dlg.BUTTON_TRIVIA_RECAP_ON,
         dlg.BUTTON_BACK,
     ]
     assert settings_toggles_options_for(_menu_app(screen_effects_enabled=False))[0] == (
@@ -219,27 +225,33 @@ def test_settings_and_actions_options():
     assert settings_toggles_options_for(_menu_app(snoring_enabled=False))[5] == (
         dlg.BUTTON_SNORING_OFF
     )
-    assert settings_toggles_options_for(_menu_app(sound_effects_enabled=False))[6] == (
+    assert settings_toggles_options_for(_menu_app(sleep_talk_enabled=False))[6] == (
+        dlg.BUTTON_SLEEP_TALK_OFF
+    )
+    assert settings_toggles_options_for(_menu_app(sound_effects_enabled=False))[7] == (
         dlg.BUTTON_SOUND_EFFECTS_OFF
     )
-    assert settings_toggles_options_for(_menu_app(window_grab_enabled=False))[7] == (
+    assert settings_toggles_options_for(_menu_app(window_grab_enabled=False))[8] == (
         dlg.BUTTON_WINDOW_PLAY_OFF
     )
-    assert settings_toggles_options_for(_menu_app(tts_enabled=False))[8] == dlg.BUTTON_TTS_OFF
-    assert settings_toggles_options_for(_menu_app(player_focus_enabled=False))[9] == (
+    assert settings_toggles_options_for(_menu_app(tts_enabled=False))[9] == dlg.BUTTON_TTS_OFF
+    assert settings_toggles_options_for(_menu_app(player_focus_enabled=False))[10] == (
         dlg.BUTTON_PLAYER_FOCUS_OFF
     )
-    assert settings_toggles_options_for(_menu_app(music_comments_enabled=False))[10] == (
+    assert settings_toggles_options_for(_menu_app(music_comments_enabled=False))[11] == (
         dlg.BUTTON_MUSIC_COMMENTS_OFF
     )
-    assert settings_toggles_options_for(_menu_app(special_days_enabled=False))[11] == (
+    assert settings_toggles_options_for(_menu_app(special_days_enabled=False))[12] == (
         dlg.BUTTON_SPECIAL_DAYS_OFF
     )
-    assert settings_toggles_options_for(_menu_app(mood_system_enabled=False))[12] == (
+    assert settings_toggles_options_for(_menu_app(mood_system_enabled=False))[13] == (
         dlg.BUTTON_MOOD_SYSTEM_OFF
     )
-    assert settings_toggles_options_for(_menu_app(color_guess_voice_enabled=False))[13] == (
+    assert settings_toggles_options_for(_menu_app(color_guess_voice_enabled=False))[14] == (
         dlg.BUTTON_COLOR_GUESS_VOICE_OFF
+    )
+    assert settings_toggles_options_for(_menu_app(trivia_recap_enabled=False))[15] == (
+        dlg.BUTTON_TRIVIA_RECAP_OFF
     )
     assert settings_toggles_options_for(
         _menu_app(hidden_menu_buttons={"settings.snoring"})
@@ -249,6 +261,7 @@ def test_settings_and_actions_options():
         dlg.BUTTON_APP_AWARENESS_ON,
         dlg.BUTTON_SCREEN_COMMENTS_ON,
         dlg.BUTTON_PAINT_RECALL_ON,
+        dlg.BUTTON_SLEEP_TALK_ON,
         dlg.BUTTON_SOUND_EFFECTS_ON,
         dlg.BUTTON_WINDOW_PLAY_ON,
         dlg.BUTTON_TTS_ON,
@@ -257,6 +270,7 @@ def test_settings_and_actions_options():
         dlg.BUTTON_SPECIAL_DAYS_ON,
         dlg.BUTTON_MOOD_SYSTEM_ON,
         dlg.BUTTON_COLOR_GUESS_VOICE_ON,
+        dlg.BUTTON_TRIVIA_RECAP_ON,
         dlg.BUTTON_BACK,
     ]
 

@@ -7,7 +7,13 @@ import pytest
 from content import dialogue as dlg
 from content.allowed_sites import ALLOWED_SITES
 from content.app_lines import APP_AWARE_IDLE_LINES, APP_AWARE_NUDGE_LINES
-from content.browser_lines import BROWSER_LINES, HORROR_BROWSER_LINES
+from content.browser_lines import (
+    ANIMALS_BROWSER_LINES,
+    BROWSER_LINES,
+    GAMES_BROWSER_LINES,
+    HORROR_BROWSER_LINES,
+    KNOWLEDGE_BROWSER_LINES,
+)
 from content.camera_lines import CAMERA_LINES
 from content.facts import (
     FACTS,
@@ -19,14 +25,29 @@ from content.facts import (
 from content.fancy_lines import FANCY_LINES
 from content.goodbye_lines import GOODBYE_LINES
 from content.hug_lines import HUG_ASK_LINES, HUG_LINES
-from content.music_player_lines import MUSIC_PLAYER_LINES
+from content.music_player_lines import (
+    MUSIC_COMMENT_LINES,
+    MUSIC_PAUSE_NUDGE_LINES,
+    MUSIC_PAUSE_NUDGE_MARKER,
+    MUSIC_PLAYER_LINES,
+)
 from content.nudge_lines import (
     CREEPY_NUDGE_LINES,
     PLAY_INVITE_NUDGE_LINES,
     WELLNESS_NUDGE_LINES,
     pick_nudge_line,
 )
+from content.paint_lines import (
+    PAINT_CLOSE_LINES,
+    PAINT_GALLERY_EMPTY_LINES,
+    PAINT_GALLERY_OPEN_LINES,
+    PAINT_OPEN_LINES,
+    PAINT_RECALL_LINES,
+    PAINT_SAVE_LINES,
+    PAINT_WHILE_LINES,
+)
 from content.poems import POEMS, pick_poem
+from content.screen_comment_lines import SCREEN_COMMENT_FALLBACK_LINES
 from content.startup import STARTUP_LINES, STARTUP_LINES_WITH_NAME
 from content.stories import STORIES
 from content.wisdom import WISDOM, format_wisdom_line, get_random_wisdom, load_quotes
@@ -51,19 +72,33 @@ def _assert_non_empty_strings(items, *, min_length=1):
         (FANCY_LINES, "fancy"),
         (HUG_LINES, "hug"),
         (HUG_ASK_LINES, "hug_ask"),
-        (BROWSER_LINES, "browser"),
-        (HORROR_BROWSER_LINES, "horror_browser"),
-        (CAMERA_LINES, "camera"),
-        (MUSIC_PLAYER_LINES, "music_player"),
+        (PAINT_OPEN_LINES, "paint_open"),
+        (PAINT_CLOSE_LINES, "paint_close"),
+        (PAINT_WHILE_LINES, "paint_while"),
+        (PAINT_SAVE_LINES, "paint_save"),
+        (PAINT_GALLERY_EMPTY_LINES, "paint_gallery_empty"),
+        (PAINT_GALLERY_OPEN_LINES, "paint_gallery_open"),
+        (PAINT_RECALL_LINES, "paint_recall"),
         (WELLNESS_NUDGE_LINES, "wellness_nudge"),
         (CREEPY_NUDGE_LINES, "creepy_nudge"),
         (PLAY_INVITE_NUDGE_LINES, "play_invite_nudge"),
         (APP_AWARE_NUDGE_LINES, "app_aware_nudge"),
         (APP_AWARE_IDLE_LINES, "app_aware_idle"),
+        (BROWSER_LINES, "browser"),
+        (HORROR_BROWSER_LINES, "horror_browser"),
+        (ANIMALS_BROWSER_LINES, "animals_browser"),
+        (KNOWLEDGE_BROWSER_LINES, "knowledge_browser"),
+        (GAMES_BROWSER_LINES, "games_browser"),
+        (CAMERA_LINES, "camera"),
+        (SCREEN_COMMENT_FALLBACK_LINES, "screen_comment_fallback"),
+        (MUSIC_PLAYER_LINES, "music_player"),
+        (MUSIC_COMMENT_LINES, "music_comment"),
+        (MUSIC_PAUSE_NUDGE_LINES, "music_pause_nudge"),
     ],
 )
 def test_content_pools_are_non_empty(pool, name):
-    _assert_non_empty_strings(pool, min_length=10)
+    # Short lines (e.g. ":)", "Bye!", "Warm...") are intentional style.
+    _assert_non_empty_strings(pool, min_length=1)
 
 
 def test_app_aware_lines_support_placeholders():
@@ -81,6 +116,9 @@ def test_poems_have_required_fields():
         assert isinstance(poem["text"], str) and poem["text"].strip()
         assert isinstance(poem.get("whisper", False), bool)
         assert isinstance(poem.get("play_music", False), bool)
+        themes = poem.get("themes", ())
+        assert isinstance(themes, tuple)
+        assert all(isinstance(theme, str) and theme.strip() for theme in themes)
 
 
 def test_quotes_json_loads_and_formats():
@@ -100,10 +138,20 @@ def test_get_random_wisdom_uses_quote_pool():
 
 
 def test_music_player_lines_support_song_placeholder():
-    for line in MUSIC_PLAYER_LINES:
+    # Comments/pause nudges must use {song}; player lines may be song-free one-liners.
+    for line in (*MUSIC_COMMENT_LINES, *MUSIC_PAUSE_NUDGE_LINES):
+        assert "{song}" in line
         formatted = line.format(song="Test Song")
         assert "Test Song" in formatted
         assert "{song}" not in formatted
+        if line in MUSIC_PAUSE_NUDGE_LINES:
+            assert MUSIC_PAUSE_NUDGE_MARKER.lower() in formatted.lower()
+
+    for line in MUSIC_PLAYER_LINES:
+        formatted = line.format(song="Test Song")
+        assert "{song}" not in formatted
+        if "{song}" in line:
+            assert "Test Song" in formatted
 
 
 @pytest.mark.parametrize(
@@ -120,21 +168,13 @@ def test_format_templates_accept_placeholders(template):
     if "{response}" in template:
         result = template.format(response="test")
     elif "{time}" in template:
+        kwargs = {"time": "12:34"}
         if "{date}" in template:
-            result = template.format(time="12:34", date="Tuesday, July 28")
-        else:
-            result = template.format(time="12:34")
+            kwargs["date"] = "Tuesday, July 28"
+        result = template.format(**kwargs)
     else:
         pytest.fail(f"Unknown placeholder pattern: {template!r}")
     assert "test" in result or "12:34" in result
-
-
-def test_startup_lines_with_name_use_user_name_placeholder():
-    for line in STARTUP_LINES_WITH_NAME:
-        assert "{user_name}" in line
-        formatted = line.format(user_name="Alex")
-        assert "Alex" in formatted
-        assert "{user_name}" not in formatted
 
 
 def test_allowed_sites_structure():
@@ -224,14 +264,6 @@ def test_pick_poem_can_bias_to_theme():
     assert all("christmas" in (item.get("themes") or ()) for item in choice.call_args[0][0])
 
 
-def test_pick_poem_empty_pool_returns_fallback():
-    with patch("content.poems.POEMS", []):
-        poem = pick_poem()
-    assert "misplaced my poems" in poem["text"].lower()
-    assert poem["whisper"] is False
-    assert poem["play_music"] is False
-
-
 def test_dialogue_line_pools_not_empty():
     pools = [
         dlg.PAUSE_LINES,
@@ -247,3 +279,19 @@ def test_dialogue_line_pools_not_empty():
     ]
     for pool in pools:
         _assert_non_empty_strings(pool)
+
+
+def test_startup_lines_with_name_use_user_name_placeholder():
+    for line in STARTUP_LINES_WITH_NAME:
+        assert "{user_name}" in line
+        formatted = line.format(user_name="Alex")
+        assert "Alex" in formatted
+        assert "{user_name}" not in formatted
+
+
+def test_pick_poem_empty_pool_returns_fallback():
+    with patch("content.poems.POEMS", []):
+        poem = pick_poem()
+    assert "misplaced my poems" in poem["text"].lower()
+    assert poem["whisper"] is False
+    assert poem["play_music"] is False

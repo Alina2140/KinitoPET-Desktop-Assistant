@@ -59,6 +59,9 @@ def test_defaults_when_missing(store):
     assert store.get("music_shuffle") is False
     assert store.get("mood_system_enabled") is True
     assert store.get("color_guess_voice_enabled") is True
+    assert store.get("trivia_recap_enabled") is True
+    assert store.get("sleep_talk_enabled") is True
+    assert store.get_str("snake_color") == "#22c55e"
     assert store.get_int("tts_volume") == 100
     assert store.get_int("sfx_volume") == 100
     assert store.get_int("music_volume") == 75
@@ -73,6 +76,7 @@ def test_update_and_reload_roundtrip(store, settings_dir):
         screen_comments_enabled=False,
         paint_recall_enabled=False,
         snoring_enabled=False,
+        sleep_talk_enabled=False,
         sound_effects_enabled=False,
         window_grab_enabled=False,
         tts_enabled=False,
@@ -85,6 +89,8 @@ def test_update_and_reload_roundtrip(store, settings_dir):
         music_shuffle=True,
         mood_system_enabled=False,
         color_guess_voice_enabled=False,
+        trivia_recap_enabled=False,
+        snake_color="#3B82F6",
     )
     reloaded = SettingsStore(directory=settings_dir)
     assert reloaded.get("screen_effects_enabled") is False
@@ -93,6 +99,8 @@ def test_update_and_reload_roundtrip(store, settings_dir):
     assert reloaded.get("screen_comments_enabled") is False
     assert reloaded.get("paint_recall_enabled") is False
     assert reloaded.get("snoring_enabled") is False
+    assert reloaded.get("sleep_talk_enabled") is False
+    assert reloaded.get_str("snake_color") == "#3b82f6"
     assert reloaded.get("sound_effects_enabled") is False
     assert reloaded.get("window_grab_enabled") is False
     assert reloaded.get("tts_enabled") is False
@@ -105,6 +113,7 @@ def test_update_and_reload_roundtrip(store, settings_dir):
     assert reloaded.get_music_folder() == r"C:\Music"
     assert reloaded.get("mood_system_enabled") is False
     assert reloaded.get("color_guess_voice_enabled") is False
+    assert reloaded.get("trivia_recap_enabled") is False
 
 
 def test_invalid_file_falls_back_to_defaults(settings_dir):

@@ -34,8 +34,8 @@ desktop.ini
 credentials.json
 
 # User-specific media and memory (personal data — never commit)
-GameAssets/UserMedia/memory.json
-GameAssets/UserMedia/notes.txt
+gameAssets/userMedia/memory.json
+gameAssets/userMedia/notes.txt
 
 # Local AI reference clone (not part of the product)
 ai-info/

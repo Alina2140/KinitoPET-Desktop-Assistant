@@ -99,7 +99,7 @@ def _canonical_fact_key(key: str) -> str:
 
 
 class MemoryStore:
-    """Load, update, and persist user memory under GameAssets/UserMedia/."""
+    """Load, update, and persist user memory under gameAssets/userMedia/."""
 
     def __init__(self, directory: str | None = None) -> None:
         self._directory = directory or user_media_directory

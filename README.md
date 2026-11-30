@@ -30,7 +30,7 @@ A free, open-source desktop companion inspired by **KinitoPET**. Kinito lives on
 | **Random questions** | 30+ conversation topics while idle |
 | **Right-click menu** | Reminders, time, sleep mode, poems, facts, browser, music, hug, goodbye |
 | **Safe browser** | Opens whitelisted HTTPS sites in a small window (or your default browser) |
-| **Pictures** | Shows images from `GameAssets/UserMedia/` |
+| **Pictures** | Shows images from `gameAssets/userMedia/` |
 | **Camera** | Optional webcam view (requires OpenCV) |
 | **Music player** | Play MP3s from your PC |
 | **Hug** | Hug sprites + sweet lines |
@@ -47,7 +47,7 @@ A free, open-source desktop companion inspired by **KinitoPET**. Kinito lives on
 - **Windows 10 or 11**
 - **Python 3.11 or 3.12** (recommended) — [python.org/downloads](https://www.python.org/downloads/)
   - During install, check **“Add python.exe to PATH”**
-- This repository folder, including the **`GameAssets`** directory (sprites, sounds, `balcon.exe`)
+- This repository folder, including the **`gameAssets`** directory (sprites, sounds, `balcon.exe`)
 
 ### Steps
 
@@ -141,13 +141,13 @@ Kinito only opens URLs from a **manual whitelist** in `content/allowed_sites.py`
 
 ### Paintings
 
-Saved drawings from **Paint** live in `GameAssets/UserMedia/paintings/` (created automatically). With **Painting Popups** enabled, Kinito may occasionally show a saved painting in a popup and speak a short scripted comment.
+Saved drawings from **Paint** live in `gameAssets/userMedia/paintings/` (created automatically). With **Painting Popups** enabled, Kinito may occasionally show a saved painting in a popup and speak a short scripted comment.
 
 ### Memory (persistent user facts)
 
 Kinito remembers personal facts across sessions — no database required.
 
-- **Storage:** `GameAssets/UserMedia/memory.json` (and optional `notes.txt` mirror)
+- **Storage:** `gameAssets/userMedia/memory.json` (and optional `notes.txt` mirror)
 - These files are local only (listed in `.gitignore`) and are created automatically the first time something is saved (e.g. when you answer a name question or a follow-up).
 - Right-click Kinito → **What do you remember?** to hear a summary.
 - Right-click Kinito → **Forget everything** to clear saved memory.
@@ -168,7 +168,7 @@ KinitoPET-Python-Virtual-Assistant/
 │   ├── speech.py            # TTS, speech bubbles, menu
 │   ├── bubble_ui.py         # Chamfered bubble chrome & buttons
 │   ├── movement.py          # Drag, wander, idle animations
-│   ├── assets.py            # Paths to GameAssets files
+│   ├── assets.py            # Paths to gameAssets files
 │   └── features/            # Browser, camera, music, hug, programs, content, games, paint
 ├── content/                 # All dialogue & data (easy to edit!)
 │   ├── dialogue.py          # Questions, buttons, response lines
@@ -177,7 +177,7 @@ KinitoPET-Python-Virtual-Assistant/
 │   ├── allowed_sites.py     # Browser whitelist
 │   ├── facts.py, poems.py, stories.py, ...
 │   └── site_validator.py    # URL safety checks
-├── GameAssets/              # Sprites, MP3s, balcon.exe (required)
+├── gameAssets/              # Sprites, MP3s, balcon.exe (required)
 ├── tests/                   # Automated tests
 ├── docs/                    # Detailed guides
 ├── requirements.txt         # Runtime dependencies
@@ -203,12 +203,12 @@ On startup, Kinito prints optional dependency status to the console, e.g.:
 Kinito optional deps: {'pywebview': 'ok', 'opencv': 'missing', 'balcon': 'ok', 'pyttsx3': 'ok'}
 ```
 
-### GameAssets folder
+### gameAssets folder
 
-The app expects a `GameAssets` folder next to `Kinito.py`:
+The app expects a `gameAssets` folder next to `Kinito.py`:
 
 ```
-GameAssets/
+gameAssets/
 ├── sprites/
 │   ├── Standing/      # KinitoNormal.png + look-around variants
 │   ├── Crouching/     # crouch pose + look-around variants
@@ -224,8 +224,8 @@ GameAssets/
 │   └── Blushing/      # head-pet blush frames
 ├── Timer.mp3, Woosh.mp3, StartTalking.mp3, ...       # Sounds
 ├── Programs/balcon.exe                               # Windows TTS (optional fallback: pyttsx3)
-├── SecretImages/                                     # Optional images for easter egg
-└── UserMedia/                                        # Paintings, memory, and settings
+├── secretImages/                                     # Optional images for easter egg
+└── userMedia/                                        # Paintings, memory, and settings
 ```
 
 If a sprite is missing, Kinito falls back to `Standing/KinitoNormal.png`.
@@ -285,7 +285,7 @@ If you fork this project or build your own desktop friend from it, **please cred
 ### Features (non-AI)
 
 - **Birthday** — Kinito may ask for your birthday once; on that day you get a startup or idle congratulations.
-- **Paint** — **Actions** → **Paint** opens a retro drawing window; save PNGs to `GameAssets/UserMedia/paintings/` and browse them in **My Paintings**.
+- **Paint** — **Actions** → **Paint** opens a retro drawing window; save PNGs to `gameAssets/userMedia/paintings/` and browse them in **My Paintings**.
 - **Screen Comments** — **Settings** → **Screen Comments** toggles occasional scripted desktop commentary (no AI vision).
 - **Painting Popups** — **Settings** → **Painting Popups** toggles random gallery popups with scripted lines.
 

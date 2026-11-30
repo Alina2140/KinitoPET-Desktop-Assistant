@@ -109,6 +109,17 @@ MENU_VISIBILITY_SECTIONS: tuple[tuple[str, tuple[MenuEntry, ...]], ...] = (
                 frozenset({dlg.BUTTON_SNORING_ON, dlg.BUTTON_SNORING_OFF}),
             ),
             (
+                "settings.sleep_talk",
+                "Sleep Talk",
+                frozenset(
+                    {
+                        dlg.BUTTON_SLEEP_TALK,
+                        dlg.BUTTON_SLEEP_TALK_ON,
+                        dlg.BUTTON_SLEEP_TALK_OFF,
+                    }
+                ),
+            ),
+            (
                 "settings.sound_effects",
                 "Sound Effects",
                 frozenset(
@@ -216,9 +227,25 @@ MENU_VISIBILITY_SECTIONS: tuple[tuple[str, tuple[MenuEntry, ...]], ...] = (
                 ),
             ),
             (
+                "settings.trivia_recap",
+                "Trivia Answers",
+                frozenset(
+                    {
+                        dlg.BUTTON_TRIVIA_RECAP,
+                        dlg.BUTTON_TRIVIA_RECAP_ON,
+                        dlg.BUTTON_TRIVIA_RECAP_OFF,
+                    }
+                ),
+            ),
+            (
                 "settings.reset_mood",
                 "Reset Mood",
                 frozenset({dlg.BUTTON_RESET_MOOD}),
+            ),
+            (
+                "settings.adjust_colors",
+                "Adjust Colors",
+                frozenset({dlg.BUTTON_ADJUST_COLORS}),
             ),
             (
                 "settings.menu_buttons",

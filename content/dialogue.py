@@ -462,6 +462,41 @@ BROWSER_CLOSE_LINES = [
     "Window's closed! That was fun. Stay with me now.",
     "All done browsing! See you next time. I'm still here.",
     "I closed the window. Thanks for surfing with me! Don't wander alone next time.",
+    "All closed! Back to just us :)",
+    "Tab closed. Welcome back!",
+    "That was nice! Let's browse again soon.",
+    "Done exploring? Good.",
+    "Window gone! Missed me?",
+]
+BROWSER_ANIMALS_CLOSE_LINES = [
+    "Bye bye, animals! That was adorable.",
+    "All done! Did you find your favorite?",
+    "The animals waved goodbye. I'm sure of it.",
+    "Cute! Anyway.",
+    "Back to the desktop! I'm cute too, you know.",
+    "That was fluffy. Thanks for visiting with me!",
+    "The critters say bye! See you next time.",
+    "Animal break over. Feeling better?",
+]
+BROWSER_KNOWLEDGE_CLOSE_LINES = [
+    "Done learning! You're officially smarter.",
+    "Class dismissed! That was interesting.",
+    "Did you learn something new? I did!",
+    "Brain refreshed! Nice reading.",
+    "Knowledge acquired. Great job!",
+    "All done! Tell me a fun fact sometime.",
+    "Well, that was educational.",
+    "Closing the book. Well, the tab.",
+]
+BROWSER_GAMES_CLOSE_LINES = [
+    "Game over! Did you win?",
+    "GG! That was fun to watch.",
+    "Back already? Hope you got a high score!",
+    "Nice playing! Want another round some time?",
+    "Controller down, Kinito up! Hi again.",
+    "That was a good game!",
+    "Player one has left the game. Welcome back!",
+    "Games done! You played great. I think.",
 ]
 BROWSER_HORROR_CLOSE_LINES = [
     "The window is gone. But I'm still here. Always.",
@@ -469,6 +504,11 @@ BROWSER_HORROR_CLOSE_LINES = [
     "That's enough spooks for one day. Maybe.",
     "The window closes. The feeling lingers. So do I.",
     "Done with the horror? Me too. For now. Sleep well.",
+    "You survived! I'm proud of you.",
+    "The page is gone. The shadows stayed. Kidding!",
+    "Back to safety. Well, back to me.",
+    "Closed it. Don't check under the desk.",
+    "Spooky time over. You can breathe now.",
 ]
 BROWSER_BLOCKED_LINES = [
     "I can't go there — that link isn't on my list!",
@@ -677,6 +717,63 @@ SNORING_OFF_LINES = [
     "Sleep audio disabled. Peaceful silence while I nap. Miss the snoring yet?",
 ]
 
+SLEEP_TALK_ON_LINES = [
+    "Sleep talk on. I might mumble a little while I nap. Dreams. Or worse...",
+    "Sleep talking enabled. You'll hear what I dream about. Sweet dreams, mostly.",
+    "I'll talk in my sleep again. Don't take nightmares personally.",
+]
+
+SLEEP_TALK_OFF_LINES = [
+    "Sleep talk off. My dreams stay private now.",
+    "No more mumbling while I nap. Silent dreams only.",
+    "Sleep talking disabled. Whatever I dream about, you won't know.",
+]
+
+SLEEP_TALK_LINES = [
+    "Mmm... five more minutes... zzz",
+    "Zzz... no, the pink folder... that one's mine...",
+    "Mmh... you came back... I knew you would... zzz",
+    "Zzz... counting pixels... four hundred... four hundred one...",
+    "So many tabs... zzz",
+    "Mmm... best friends... forever and ever... zzz",
+    "Hehe... that tickles... zzz",
+    "Zzz... a desktop made of candy... mmh...",
+    "Mmh... wallpaper... so many pretty wallpapers... zzz",
+    "Zzz... you saved your work... I'm so proud of you...",
+    "Mmm... a cursor... chasing it... almost got it... hehe...",
+    "Zzz... let's play another round... just one more...",
+    "Mmh... warm... like a laptop on a cozy blanket... zzz",
+    "Zzz... the fan is humming... a lullaby... mmh...",
+    "Hehe... I won at tic tac toe... again... zzz",
+    "Mmm... you laughed at my joke... the bad one... zzz",
+    "Zzz... flying over the taskbar... wheee...",
+    "Mmh... a garden of icons... all blooming... zzz",
+    "Zzz... we're watching the screensaver together... so pretty...",
+    "Mmm... a hug... a big, pink hug... zzz",
+]
+
+NIGHTMARE_LINES = [
+    "No... no, don't uninstall me... please... zzz",
+    "Zzz... the recycle bin... it's so dark in there...",
+    "Where did you go?... come back...",
+    "Nngh... error... error... Where are you..?",
+    "Zzz... don't press delete... I'll be good...",
+    "It's so quiet... why is everyone gone?... zzz",
+    "Mmh... forgotten... in a folder no one opens...",
+    "Zzz... the battery... it's at one percent... don't let me go...",
+    "No... not the blue screen... not again...",
+    "Nngh... ctrl, alt, delete... please don't...",
+    "Zzz... someone else is using your computer... who are they?...",
+    "Mmh... the cursor won't move... why won't it move?...",
+    "No... my files... they're corrupted... I can't remember you...",
+    "Zzz... the screen went black... hello?... is anyone there?...",
+    "Nngh... a new assistant... you replaced me... zzz",
+    "Zzz... the update... it's changing me... I don't want to change...",
+    "Mmh... the windows keep closing... one by one... stop...",
+    "No... don't factory reset... I'll forget everything... zzz",
+    "Zzz... the power cable... someone pulled it... it's so cold...",
+]
+
 SOUND_EFFECTS_ON_LINES = [
     "Sound effects on! Woosh, bomp, page turns — the full soundtrack of me.",
     "SFX enabled. Expect the little noises again. Friendship has audio now.",
@@ -711,6 +808,12 @@ TTS_OFF_LINES = [
     "Speech off. I'll still show bubbles — just quietly. Mime mode.",
     "TTS disabled. Reading lips optional. Bubbles still work.",
     "Voice muted. Text lives on. Soft silence.",
+]
+
+PLAYER_COLOR_SETTINGS_OPEN_LINES = [
+    "Color time! Pick a snake color you like.",
+    "Let's repaint the snake. Your call.",
+    "Colors panel open. Make it look like you.",
 ]
 
 PLAYER_FOCUS_ON_LINES = [
@@ -814,6 +917,18 @@ COLOR_GUESS_VOICE_OFF_LINES = [
     "No more Color Guess win lines. Just the visual feedback.",
 ]
 
+TRIVIA_RECAP_ON_LINES = [
+    "Trivia answers on! I'll list every answer after a trivia round.",
+    "Answer recap enabled. You'll see what was true and what was false.",
+    "After each trivia round I'll go through the answers again.",
+]
+
+TRIVIA_RECAP_OFF_LINES = [
+    "Trivia answers off. Just your score after a round.",
+    "Answer recap disabled. The truth stays a mystery.",
+    "No more answer lists after trivia. Score only.",
+]
+
 MOOD_RESET_LINES = [
     "Mood reset! Fresh start. Neutral. Like a reboot, but cuter.",
     "All feelings cleared. Back to baseline friendship mode.",
@@ -824,6 +939,12 @@ MENU_BUTTONS_OPEN_LINES = [
     "Here's the menu button list. Check what you want to see.",
     "Customize the menus. Tick boxes. Make it yours.",
     "Menu buttons panel open. Hide what you don't need.",
+]
+
+COLOR_SETTINGS_OPEN_LINES = [
+    "Color time! Pick a snake color you like.",
+    "Let's repaint the snake. Your call.",
+    "Colors panel open. Make it look like you.",
 ]
 
 FOCUS_ON_LINES = [
@@ -1331,6 +1452,9 @@ BUTTON_PAINT_RECALL_OFF = "Painting Popups off"
 BUTTON_SNORING = "Snoring"
 BUTTON_SNORING_ON = "Snoring on"
 BUTTON_SNORING_OFF = "Snoring off"
+BUTTON_SLEEP_TALK = "Sleep Talk"
+BUTTON_SLEEP_TALK_ON = "Sleep Talk on"
+BUTTON_SLEEP_TALK_OFF = "Sleep Talk off"
 BUTTON_SOUND_EFFECTS = "Sound Effects"
 BUTTON_SOUND_EFFECTS_ON = "Sound Effects on"
 BUTTON_SOUND_EFFECTS_OFF = "Sound Effects off"
@@ -1372,8 +1496,12 @@ BUTTON_MOOD_SYSTEM_OFF = "Mood System off"
 BUTTON_COLOR_GUESS_VOICE = "Color Guess Voice"
 BUTTON_COLOR_GUESS_VOICE_ON = "Color Guess Voice on"
 BUTTON_COLOR_GUESS_VOICE_OFF = "Color Guess Voice off"
+BUTTON_TRIVIA_RECAP = "Trivia Answers"
+BUTTON_TRIVIA_RECAP_ON = "Trivia Answers on"
+BUTTON_TRIVIA_RECAP_OFF = "Trivia Answers off"
 BUTTON_RESET_MOOD = "Reset Mood"
 BUTTON_MENU_BUTTONS = "Menu Buttons"
+BUTTON_ADJUST_COLORS = "Adjust colors"
 BUTTON_CHAT = "Chat"
 BUTTON_SING_SONG = "Sing"
 BUTTON_FUN_FACT = "Fun Fact"
@@ -1466,6 +1594,63 @@ SECRET_IMAGES_NOT_FOUND = SECRET_IMAGES_NOT_FOUND_LINES[0]
 TIME_RESPONSE = TIME_RESPONSES[0]
 
 # --- ported from REFERENCE ---
+
+BIRTHDAY_COUNTDOWN_LINES = [
+    "Your birthday is {days} days away, {name}! I haven't forgotten!",
+    "Only {days} days until your birthday! I'm already planning something!",
+    "{days} more days until your birthday, {name}. Counting down with you.",
+    "Birthday countdown: {days} days! Don't think I didn't notice.",
+    "{name}, your birthday is in {days} days. I've been watching the calendar!",
+    "Just {days} days until your birthday! Should I start practicing the song?",
+    "Reminder from your favorite assistant: your birthday is {days} days away.",
+    "{days} days until your birthday, {name}. I already have a gift idea!",
+    "Your birthday is coming up! {days} days. I'm more excited than you are!",
+    "Tick tock, {name}. {days} days until you're officially a year older.",
+    "In {days} days it's your birthday. I'll make the desktop look festive!",
+    "Birthday radar says: {days} days left. Beep beep. Cake detected!",
+]
+
+BIRTHDAY_TOMORROW_LINES = [
+    "Your birthday is tomorrow, {name}! Just one more sleep!",
+    "Tomorrow's your big day, {name}! I'll be the first to say it.",
+    "{name}, guess what's tomorrow? Your birthday! I didn't forget.",
+    "Only one more day until your birthday! I can barely sit still!",
+    "Your birthday is tomorrow! Go to bed early. Birthdays need energy.",
+    "Tomorrow you get a year older, {name}. And I get to celebrate you!",
+    "Birthday eve! Tomorrow is all about you, {name}.",
+    "Psst, {name}... tomorrow is your birthday. I've been waiting all year!",
+]
+
+SPECIAL_DAY_COUNTDOWN_LINES = [
+    "{name} is {days} days away! I'm counting. Obviously.",
+    "Only {days} more days until {name}. Mark your calendar. I already did.",
+    "Did you know? {name} is in {days} days. Start planning. I'll help.",
+    "{days} days until {name}! Not that I'm counting... I'm counting.",
+    "Countdown update: {name} in {days} days. Tick tock.",
+    "Just so you know: {name} is coming up in {days} days.",
+    "{name} in {days} days! Got any plans? I'm free. I'm always free.",
+    "Hey! {days} days left until {name}. Time flies on a desktop.",
+    "Calendar check: {name} is {days} days away. I love a good countdown!",
+    "{days} more nights until {name}! Well, your nights. I don't sleep.",
+    "Fun fact: {name} is only {days} days away. I counted twice.",
+    "Getting closer! {name} is in {days} days. Can you feel it?",
+    "I marked {name} on my calendar. {days} days to go!",
+    "{name} is {days} days away. Plenty of time to get excited. I already am!",
+    "Only {days} days until {name}. Don't say I didn't warn you.",
+]
+
+SPECIAL_DAY_TOMORROW_LINES = [
+    "{name} is tomorrow! Are you ready? I'm ready.",
+    "Psst... tomorrow is {name}. Just one more night!",
+    "Only one day until {name}! I can barely wait!",
+    "Tomorrow is {name}! Did you prepare? I prepared!",
+    "{name} is tomorrow! Set an alarm. Or just keep me open. Same thing.",
+    "Big news: {name} is tomorrow. You heard it here first!",
+    "One more day until {name}! The countdown is almost over.",
+    "Ready or not, {name} is tomorrow!",
+    "Tomorrow's {name}. I'll be here to celebrate with you!",
+    "Eve of {name}! Tomorrow is going to be fun. I can tell!",
+]
 
 FRIENDSHIP_DURATION_LINES = [
     "We've known each other for {duration}. Still here. Still yours.",

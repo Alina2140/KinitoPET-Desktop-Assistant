@@ -6,31 +6,31 @@ from kinito import assets
 
 
 def test_assets_directory_is_under_project_root():
-    assert assets.assets_directory.endswith("GameAssets")
+    assert assets.assets_directory.endswith("gameAssets")
     assert os.path.isabs(assets.assets_directory)
 
 
 @pytest.mark.parametrize(
     "directory_attr,relative_path",
     [
-        ("sprites_directory", os.path.join("GameAssets", "sprites")),
-        ("sprites_standing_directory", os.path.join("GameAssets", "sprites", "Standing")),
-        ("sprites_crouching_directory", os.path.join("GameAssets", "sprites", "Crouching")),
-        ("sprites_reading_directory", os.path.join("GameAssets", "sprites", "Reading")),
-        ("sprites_magic_directory", os.path.join("GameAssets", "sprites", "Magic")),
-        ("sprites_dizzy_directory", os.path.join("GameAssets", "sprites", "Dizzy")),
-        ("sprites_blushing_directory", os.path.join("GameAssets", "sprites", "Blushing")),
-        ("sprites_surfing_directory", os.path.join("GameAssets", "sprites", "Surfing")),
-        ("sprites_sleeping_directory", os.path.join("GameAssets", "sprites", "Sleeping")),
-        ("sprites_talking_directory", os.path.join("GameAssets", "sprites", "Talking")),
-        ("sprites_thinking_directory", os.path.join("GameAssets", "sprites", "Thinking")),
-        ("sprites_hugging_directory", os.path.join("GameAssets", "sprites", "Hugging")),
-        ("sprites_hand_directory", os.path.join("GameAssets", "sprites", "Hand")),
-        ("icons_directory", os.path.join("GameAssets", "icons")),
-        ("music_player_directory", os.path.join("GameAssets", "musicPlayer")),
-        ("sounds_directory", os.path.join("GameAssets", "sounds")),
-        ("secret_images_directory", os.path.join("GameAssets", "SecretImages")),
-        ("programs_directory", os.path.join("GameAssets", "Programs")),
+        ("sprites_directory", os.path.join("gameAssets", "sprites")),
+        ("sprites_standing_directory", os.path.join("gameAssets", "sprites", "Standing")),
+        ("sprites_crouching_directory", os.path.join("gameAssets", "sprites", "Crouching")),
+        ("sprites_reading_directory", os.path.join("gameAssets", "sprites", "Reading")),
+        ("sprites_magic_directory", os.path.join("gameAssets", "sprites", "Magic")),
+        ("sprites_dizzy_directory", os.path.join("gameAssets", "sprites", "Dizzy")),
+        ("sprites_blushing_directory", os.path.join("gameAssets", "sprites", "Blushing")),
+        ("sprites_surfing_directory", os.path.join("gameAssets", "sprites", "Surfing")),
+        ("sprites_sleeping_directory", os.path.join("gameAssets", "sprites", "Sleeping")),
+        ("sprites_talking_directory", os.path.join("gameAssets", "sprites", "Talking")),
+        ("sprites_thinking_directory", os.path.join("gameAssets", "sprites", "Thinking")),
+        ("sprites_hugging_directory", os.path.join("gameAssets", "sprites", "Hugging")),
+        ("sprites_hand_directory", os.path.join("gameAssets", "sprites", "Hand")),
+        ("icons_directory", os.path.join("gameAssets", "icons")),
+        ("music_player_directory", os.path.join("gameAssets", "musicPlayer")),
+        ("sounds_directory", os.path.join("gameAssets", "sounds")),
+        ("secret_images_directory", os.path.join("gameAssets", "secretImages")),
+        ("programs_directory", os.path.join("gameAssets", "programs")),
     ],
 )
 def test_asset_subdirectories(directory_attr, relative_path):
@@ -270,7 +270,7 @@ def test_look_direction_from_delta(dx, dy, expected):
 
 @pytest.mark.skipif(
     not os.path.isdir(assets.assets_directory),
-    reason="GameAssets folder is not present in this checkout",
+    reason="gameAssets folder is not present in this checkout",
 )
 def test_packaged_asset_files_exist_on_disk():
     expected_files = [

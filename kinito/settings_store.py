@@ -9,6 +9,7 @@ from collections.abc import Iterable
 from typing import Any
 
 from kinito.assets import user_media_directory
+from kinito.colors import normalize_hex_color
 from kinito.memory.store import _write_text_atomic
 
 SETTINGS_VERSION = 1
@@ -21,6 +22,7 @@ DEFAULT_BOOL_SETTINGS: dict[str, bool] = {
     "screen_comments_enabled": True,
     "paint_recall_enabled": True,
     "snoring_enabled": True,
+    "sleep_talk_enabled": True,
     "sound_effects_enabled": True,
     "window_grab_enabled": True,
     "tts_enabled": True,
@@ -30,6 +32,7 @@ DEFAULT_BOOL_SETTINGS: dict[str, bool] = {
     "special_days_enabled": True,
     "mood_system_enabled": True,
     "color_guess_voice_enabled": True,
+    "trivia_recap_enabled": True,
 }
 
 # Integer settings (clamped on load/save).
@@ -37,6 +40,11 @@ DEFAULT_INT_SETTINGS: dict[str, int] = {
     "tts_volume": 100,
     "sfx_volume": 100,
     "music_volume": 75,
+}
+
+# Color settings (#rrggbb); invalid values fall back to the default.
+DEFAULT_COLOR_SETTINGS: dict[str, str] = {
+    "snake_color": "#22c55e",
 }
 
 TTS_VOLUME_MIN = 0
@@ -93,7 +101,7 @@ def settings_file_path(directory: str | None = None) -> str:
 
 
 class SettingsStore:
-    """Load and persist assistant settings under GameAssets/UserMedia/."""
+    """Load and persist assistant settings under gameAssets/userMedia/."""
 
     def __init__(self, directory: str | None = None) -> None:
         self._directory = directory or user_media_directory
@@ -108,6 +116,7 @@ class SettingsStore:
             "version": SETTINGS_VERSION,
             **DEFAULT_BOOL_SETTINGS,
             **DEFAULT_INT_SETTINGS,
+            **DEFAULT_COLOR_SETTINGS,
             HIDDEN_MENU_BUTTONS_KEY: [],
             MUSIC_FOLDER_KEY: "",
             SFX_CHANNEL_VOLUMES_KEY: {},
@@ -174,6 +183,9 @@ class SettingsStore:
                 data[key] = int(value)
             else:
                 data[key] = default
+        for key, default in DEFAULT_COLOR_SETTINGS.items():
+            data[key] = normalize_hex_color(raw.get(key), default)
+
         hidden = raw.get(HIDDEN_MENU_BUTTONS_KEY, [])
         if isinstance(hidden, list):
             data[HIDDEN_MENU_BUTTONS_KEY] = [
@@ -242,6 +254,12 @@ class SettingsStore:
                             coerced = int(value)
                         except (TypeError, ValueError):
                             continue
+                    if self._data.get(key) != coerced:
+                        self._data[key] = coerced
+                        changed = True
+                elif key in DEFAULT_COLOR_SETTINGS:
+                    current = self.get_str(key, DEFAULT_COLOR_SETTINGS[key])
+                    coerced = normalize_hex_color(value, current)
                     if self._data.get(key) != coerced:
                         self._data[key] = coerced
                         changed = True
