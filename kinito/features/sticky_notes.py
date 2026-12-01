@@ -68,6 +68,36 @@ def _list_kind(marker: str) -> str:
     return "number" if marker else ""
 
 
+def _draw_note_preview(canvas, note: dict, width: int, height: int) -> None:
+    paper, dark = NOTE_COLORS.get(note.get("color"), NOTE_COLORS["yellow"])
+    top, edge, fold = 14, 2, 12
+    right, bottom = width - edge, height - edge
+    canvas.delete("decoration")
+    canvas.create_rectangle(
+        edge, top, right, bottom, fill=paper, outline=dark, tags="decoration"
+    )
+    canvas.create_rectangle(
+        edge, top, right, top + 8, fill=dark, outline=dark, tags="decoration"
+    )
+    if note.get("style") == "folded":
+        canvas.create_polygon(
+            right, bottom, right - fold, bottom, right, bottom - fold,
+            fill=_UI_BG, outline=_UI_BG, tags="decoration",
+        )
+        canvas.create_polygon(
+            right - fold, bottom, right - fold, bottom - fold, right, bottom - fold,
+            fill="#ffffff", outline=dark, tags="decoration",
+        )
+    elif note.get("style") == "tape":
+        center = width // 2
+        canvas.create_polygon(
+            center - 22, 2, center + 22, 2,
+            center + 18, top + 8, center - 26, top + 8,
+            fill=_TAPE_FILL, outline=_TAPE_EDGE, stipple="gray50", tags="decoration",
+        )
+    canvas.tag_lower("decoration")
+
+
 def _note_path(note_id: str) -> str:
     return os.path.join(sticky_notes_directory, f"note_{note_id}.json")
 
@@ -90,6 +120,7 @@ def new_note_data(x: int | None = None, y: int | None = None) -> dict:
         "x": x,
         "y": y,
         "collapsed": False,
+        "author": "user",
         "created": datetime.now().isoformat(timespec="seconds"),
         "updated": datetime.now().isoformat(timespec="seconds"),
     }
@@ -126,6 +157,7 @@ def load_notes() -> list[dict]:
                 "x": raw.get("x") if isinstance(raw.get("x"), (int, float)) else None,
                 "y": raw.get("y") if isinstance(raw.get("y"), (int, float)) else None,
                 "collapsed": bool(raw.get("collapsed", False)),
+                "author": "kinito" if raw.get("author") == "kinito" else "user",
                 "created": str(raw.get("created", "")),
                 "updated": str(raw.get("updated", "")),
             }
@@ -679,6 +711,8 @@ class StickyNoteWindow:
     def hide_to_list(self) -> None:
         """Save and hide; the note stays reachable via My Notes."""
         self._teardown()
+        if self.note.get("author") == "kinito":
+            return
         self.app.speak_sticky_note_line(
             self.app._pick_sticky_note_line(
                 sticky_notes_lines.STICKY_NOTE_HIDE_LINES, {}
@@ -725,6 +759,10 @@ class StickyNotesMixin:
 
     STICKY_NOTE_RECALL_CHANCE = 1 / 350
     STICKY_NOTE_RECALL_COOLDOWN_SECONDS = 900
+    KINITO_NOTE_CHANCE = 1 / 600
+    KINITO_NOTE_COOLDOWN_SECONDS = 1800
+    KINITO_NOTE_MAX = 8
+    KINITO_NOTE_COMMENT_CHANCE = 0.5
 
     # -- registry ---------------------------------------------------------
 
@@ -804,6 +842,8 @@ class StickyNotesMixin:
             0,
             lambda n=note: StickyNoteWindow(self, n).open(),
         )
+        if self._maybe_comment_on_kinito_note(note):
+            return
         pool = (
             sticky_notes_lines.STICKY_NOTE_OPEN_LINES
             if note_id is not None
@@ -933,17 +973,42 @@ class StickyNotesMixin:
 
         for index, note in enumerate(notes):
             row, col = divmod(index, _LIST_COLS)
-            paper, _dark = NOTE_COLORS[note["color"]]
+            paper, dark = NOTE_COLORS[note["color"]]
+            preview = tk.Canvas(
+                grid, bg=_UI_BG, highlightthickness=0, bd=0, cursor="hand2",
+                width=126, height=140,
+            )
+            preview.grid(row=row, column=col, padx=6, pady=6, sticky="n")
+            preview.bind(
+                "<Button-1>",
+                lambda _e, n=note["id"]: self.open_sticky_note(n),
+            )
             cell = Frame(
-                grid,
+                preview,
                 bg=paper,
-                bd=1,
-                relief=tk.RIDGE,
                 padx=6,
                 pady=6,
                 cursor="hand2",
+                width=120,
+                height=113,
             )
-            cell.grid(row=row, column=col, padx=6, pady=6, sticky="n")
+            cell.grid_propagate(False)
+            cell.columnconfigure(0, weight=1)
+            preview.create_window(3, 23, window=cell, anchor="nw")
+            _draw_note_preview(preview, note, 126, 140)
+            if note.get("style") == "folded":
+                corner = tk.Canvas(
+                    preview, width=13, height=13, bg=_UI_BG,
+                    highlightthickness=0, bd=0, cursor="hand2",
+                )
+                corner.create_polygon(
+                    0, 12, 0, 0, 12, 0, fill="#ffffff", outline=dark
+                )
+                corner.bind(
+                    "<Button-1>",
+                    lambda _e, n=note["id"]: self.open_sticky_note(n),
+                )
+                preview.create_window(112, 126, window=corner, anchor="nw")
             cell.bind(
                 "<Button-1>",
                 lambda _e, n=note["id"]: self.open_sticky_note(n),
@@ -952,6 +1017,7 @@ class StickyNotesMixin:
             def _open_on_click(_e, n=note["id"]):
                 self.open_sticky_note(n)
 
+            next_row = 0
             title = (note.get("title") or "").strip()
             if title:
                 title_label = Label(
@@ -963,8 +1029,13 @@ class StickyNotesMixin:
                     justify="left",
                     font=("Segoe UI", 8, "bold"),
                 )
-                title_label.pack(anchor="w")
+                title_label.grid(row=0, column=0, sticky="nw")
                 title_label.bind("<Button-1>", _open_on_click)
+                next_row = 1
+            meta = note.get("updated", "")[:10]
+            suffix = " (open)" if note["id"] in open_ids else ""
+            footer = Frame(cell, bg=paper)
+            footer.grid(row=next_row + 1, column=0, sticky="ew", pady=(2, 0))
             snippet = (note.get("text") or "").strip().replace("\n", " ")
             if len(snippet) > 60:
                 snippet = snippet[:57] + "..."
@@ -979,13 +1050,9 @@ class StickyNotesMixin:
                 justify="left",
                 font=("Segoe UI", 8),
             )
-            snippet_label.pack()
+            snippet_label.grid(row=next_row, column=0, sticky="nw")
+            cell.rowconfigure(next_row, weight=1)
             snippet_label.bind("<Button-1>", _open_on_click)
-
-            meta = note.get("updated", "")[:10]
-            suffix = " (open)" if note["id"] in open_ids else ""
-            footer = Frame(cell, bg=paper)
-            footer.pack(fill=tk.X, pady=(2, 0))
             trash = _trash_icon(footer, note)
             trash.pack(side=tk.LEFT)
             meta_label = Label(
@@ -1064,7 +1131,10 @@ class StickyNotesMixin:
             and time.monotonic() - last_at < self.STICKY_NOTE_RECALL_COOLDOWN_SECONDS
         ):
             return False
-        if random.random() >= self.STICKY_NOTE_RECALL_CHANCE:
+        recall_chance = self.STICKY_NOTE_RECALL_CHANCE * getattr(
+            self, "_activity_chance_mult", lambda _id: 1.0
+        )("sticky_notes_recall")
+        if random.random() >= recall_chance:
             return False
         self._last_sticky_notes_recall_at = time.monotonic()
         note = random.choice(notes)
@@ -1086,14 +1156,67 @@ class StickyNotesMixin:
                     return
             except tk.TclError:
                 pass
-        self.speak(
-            self._pick_sticky_note_line(
-                sticky_notes_lines.STICKY_NOTE_RECALL_LINES,
-                sticky_notes_lines.STICKY_NOTE_RECALL_BY_MOOD,
-            ),
-            skip_ai=True,
-        )
+        if not self._maybe_comment_on_kinito_note(note):
+            self.speak(
+                self._pick_sticky_note_line(
+                    sticky_notes_lines.STICKY_NOTE_RECALL_LINES,
+                    sticky_notes_lines.STICKY_NOTE_RECALL_BY_MOOD,
+                ),
+                skip_ai=True,
+            )
         StickyNoteWindow(self, note).open()
+
+    # -- Kinito's own notes -----------------------------------------------
+
+    def _maybe_comment_on_kinito_note(self, note: dict) -> bool:
+        """Handle speech for Kinito's own notes: a creepy line or silence.
+
+        Returns True for Kinito notes so callers skip their normal lines.
+        """
+        if note.get("author") != "kinito":
+            return False
+        if random.random() < self.KINITO_NOTE_COMMENT_CHANCE:
+            self.speak(
+                random.choice(sticky_notes_lines.KINITO_NOTE_OPEN_LINES), skip_ai=True
+            )
+        return True
+
+    def maybe_trigger_kinito_note(self) -> bool:
+        """Roll for Kinito silently writing and saving a note of his own."""
+        if not getattr(self, "_kinito_notes_enabled", True):
+            return False
+        if getattr(self, "_focus_mode", False) or self.paused:
+            return False
+        last_at = getattr(self, "_last_kinito_note_at", 0.0)
+        if (
+            last_at > 0
+            and time.monotonic() - last_at < self.KINITO_NOTE_COOLDOWN_SECONDS
+        ):
+            return False
+        kinito_note_chance = self.KINITO_NOTE_CHANCE * getattr(
+            self, "_activity_chance_mult", lambda _id: 1.0
+        )("kinito_note")
+        if random.random() >= kinito_note_chance:
+            return False
+        if sum(n["author"] == "kinito" for n in load_notes()) >= self.KINITO_NOTE_MAX:
+            return False
+        self._last_kinito_note_at = time.monotonic()
+        title, text = random.choice(sticky_notes_lines.KINITO_NOTE_CONTENTS)
+        note = new_note_data()
+        note.update(title=title, text=text, author="kinito")
+        return save_note(note)
+
+    def toggle_kinito_notes(self):
+        """Enable or disable Kinito writing his own notes."""
+        self._kinito_notes_enabled = not getattr(self, "_kinito_notes_enabled", True)
+        if hasattr(self, "_persist_settings"):
+            self._persist_settings()
+        lines = (
+            dlg.KINITO_NOTES_ON_LINES
+            if self._kinito_notes_enabled
+            else dlg.KINITO_NOTES_OFF_LINES
+        )
+        self.speak(dlg.pick_line(lines), skip_ai=True)
 
     def toggle_sticky_notes_recall(self):
         """Enable or disable spontaneous sticky-note popups."""

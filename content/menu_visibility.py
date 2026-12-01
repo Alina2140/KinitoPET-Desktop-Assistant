@@ -77,6 +77,16 @@ MENU_VISIBILITY_SECTIONS: tuple[tuple[str, tuple[MenuEntry, ...]], ...] = (
                 frozenset({dlg.BUTTON_SCREEN_EFFECTS_ON, dlg.BUTTON_SCREEN_EFFECTS_OFF}),
             ),
             (
+                "settings.ads",
+                "Ad Popups",
+                frozenset({dlg.BUTTON_ADS, dlg.BUTTON_ADS_ON, dlg.BUTTON_ADS_OFF}),
+            ),
+            (
+                "settings.ads",
+                "Ad Popups",
+                frozenset({dlg.BUTTON_ADS, dlg.BUTTON_ADS_ON, dlg.BUTTON_ADS_OFF}),
+            ),
+            (
                 "settings.reminders",
                 "Reminders",
                 frozenset({dlg.BUTTON_REMINDERS_ON, dlg.BUTTON_REMINDERS_OFF}),
@@ -138,6 +148,17 @@ MENU_VISIBILITY_SECTIONS: tuple[tuple[str, tuple[MenuEntry, ...]], ...] = (
                         dlg.BUTTON_STICKY_NOTES_RECALL,
                         dlg.BUTTON_STICKY_NOTES_RECALL_ON,
                         dlg.BUTTON_STICKY_NOTES_RECALL_OFF,
+                    }
+                ),
+            ),
+            (
+                "settings.kinito_notes",
+                "Kinito Notes",
+                frozenset(
+                    {
+                        dlg.BUTTON_KINITO_NOTES,
+                        dlg.BUTTON_KINITO_NOTES_ON,
+                        dlg.BUTTON_KINITO_NOTES_OFF,
                     }
                 ),
             ),
@@ -294,6 +315,21 @@ MENU_VISIBILITY_SECTIONS: tuple[tuple[str, tuple[MenuEntry, ...]], ...] = (
                 "settings.menu_buttons",
                 "Menu Buttons",
                 frozenset({dlg.BUTTON_MENU_BUTTONS}),
+            ),
+            (
+                "settings.activities",
+                "Activities",
+                frozenset({dlg.BUTTON_ACTIVITIES}),
+            ),
+            (
+                "settings.cursor",
+                "Cursor",
+                frozenset({dlg.BUTTON_CURSOR}),
+            ),
+            (
+                "settings.activities",
+                "Activities",
+                frozenset({dlg.BUTTON_ACTIVITIES}),
             ),
             ("settings.memories", "Memories", frozenset({dlg.BUTTON_REMEMBER})),
             ("settings.forget", "Forget", frozenset({dlg.BUTTON_FORGET})),

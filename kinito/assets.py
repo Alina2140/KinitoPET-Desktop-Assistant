@@ -47,6 +47,7 @@ emojis_directory = os.path.join(assets_directory, "emojis")
 emoji_sheet_path = os.path.join(emojis_directory, "emojis.png")
 emoji_catalog_path = os.path.join(emojis_directory, "catalog.json")
 crash_directory = os.path.join(assets_directory, "crash")
+cursors_directory = os.path.join(assets_directory, "cursors")
 balconexe_directory = os.path.join(programs_directory, "balcon.exe")
 
 SPRITE_NORMAL_DEFAULT = "KinitoNormal.png"
@@ -193,6 +194,14 @@ music_player_volume_icon_path = os.path.join(music_player_directory, "volume.png
 music_player_list_icon_path = os.path.join(music_player_directory, "list.png")
 
 crash_image_path = os.path.join(crash_directory, "blueScreen.png")
+# (filename, transparent_overlay): opaque crash images cover the screen, the
+# transparent overlay keeps the normal desktop visible behind the head.
+CRASH_IMAGE_VARIANTS = (
+    ("blueScreen.png", False),
+    ("blueScreenKinito Head.png", False),
+    ("creature.png", False),
+    ("kinitoHead.png", True),
+)
 kinito_pet_url = "https://www.kinitopet.com/"
 
 newbeginnings_file_path = os.path.join(sounds_directory, "NewBeginningsPoemEdit.mp3")
@@ -215,6 +224,9 @@ def _first_existing_sound(name_without_ext: str) -> str:
 page_turn_file_path = _first_existing_sound("PageTurn")
 snoring_file_path = os.path.join(sounds_directory, "snoring.mp3")
 crunch_file_path = os.path.join(sounds_directory, "crunch.wav")
+battleships_explosion_file_path = os.path.join(sounds_directory, "battleships_explosion.wav")
+battleships_cannon_file_path = os.path.join(sounds_directory, "battleships_cannon.wav")
+battleships_splash_file_path = os.path.join(sounds_directory, "battleships_splash.wav")
 
 _IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp")
 

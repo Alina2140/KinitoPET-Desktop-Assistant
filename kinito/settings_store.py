@@ -1,4 +1,4 @@
-﻿"""File-backed settings for toggles that should survive app restarts."""
+"""File-backed settings for toggles that should survive app restarts."""
 
 from __future__ import annotations
 
@@ -17,10 +17,12 @@ SETTINGS_FILENAME = "settings.json"
 
 DEFAULT_BOOL_SETTINGS: dict[str, bool] = {
     "screen_effects_enabled": True,
+    "ads_enabled": True,
     "ambient_reminders_enabled": True,
     "app_awareness_enabled": True,
     "screen_comments_enabled": True,
     "sticky_notes_recall_enabled": True,
+    "kinito_notes_enabled": True,
     "terminal_enabled": True,
     "browser_use_system": True,
     "paint_requests_enabled": True,
@@ -38,6 +40,9 @@ DEFAULT_BOOL_SETTINGS: dict[str, bool] = {
     "color_guess_voice_enabled": True,
     "trivia_recap_enabled": True,
     "tetris_grid_enabled": False,
+    "battleships_sfx_hit_enabled": True,
+    "battleships_sfx_sunk_enabled": True,
+    "battleships_sfx_splash_enabled": True,
 }
 
 # Integer settings (clamped on load/save).
@@ -78,6 +83,10 @@ DEFAULT_SETTINGS = DEFAULT_BOOL_SETTINGS
 HIDDEN_MENU_BUTTONS_KEY = "hidden_menu_buttons"
 MUSIC_FOLDER_KEY = "music_folder"
 SFX_CHANNEL_VOLUMES_KEY = "sfx_channel_volumes"
+ACTIVITY_WEIGHTS_KEY = "activity_weights"
+CURSOR_STYLE_KEY = "cursor_style"
+ACTIVITY_WEIGHTS_KEY = "activity_weights"
+ACTIVITY_WEIGHTS_KEY = "activity_weights"
 
 
 def clamp_tts_volume(value: int | float) -> int:
@@ -142,6 +151,10 @@ class SettingsStore:
             HIDDEN_MENU_BUTTONS_KEY: [],
             MUSIC_FOLDER_KEY: "",
             SFX_CHANNEL_VOLUMES_KEY: {},
+            ACTIVITY_WEIGHTS_KEY: {},
+            CURSOR_STYLE_KEY: "system",
+            ACTIVITY_WEIGHTS_KEY: {},
+            ACTIVITY_WEIGHTS_KEY: {},
         }
 
     @staticmethod
@@ -221,6 +234,26 @@ class SettingsStore:
         data[MUSIC_FOLDER_KEY] = str(folder).strip() if isinstance(folder, str) else ""
         data[SFX_CHANNEL_VOLUMES_KEY] = self._normalize_sfx_channel_volumes(
             raw.get(SFX_CHANNEL_VOLUMES_KEY, {})
+        )
+        from content.activity_weights import normalize_activity_weights
+
+        data[ACTIVITY_WEIGHTS_KEY] = normalize_activity_weights(
+            raw.get(ACTIVITY_WEIGHTS_KEY, {})
+        )
+        from kinito.cursors import normalize_cursor_style
+
+        data[CURSOR_STYLE_KEY] = normalize_cursor_style(
+            raw.get(CURSOR_STYLE_KEY, "system")
+        )
+        from content.activity_weights import normalize_activity_weights
+
+        data[ACTIVITY_WEIGHTS_KEY] = normalize_activity_weights(
+            raw.get(ACTIVITY_WEIGHTS_KEY, {})
+        )
+        from content.activity_weights import normalize_activity_weights
+
+        data[ACTIVITY_WEIGHTS_KEY] = normalize_activity_weights(
+            raw.get(ACTIVITY_WEIGHTS_KEY, {})
         )
         return data
 
@@ -324,6 +357,23 @@ class SettingsStore:
         """Persist the music playlist folder path."""
         self.update(**{MUSIC_FOLDER_KEY: folder})
 
+    def get_cursor_style(self) -> str:
+        """Return the persisted cursor style id ('system' = normal cursor)."""
+        from kinito.cursors import normalize_cursor_style
+
+        return normalize_cursor_style(self._data.get(CURSOR_STYLE_KEY, "system"))
+
+    def set_cursor_style(self, style: str) -> None:
+        """Persist the chosen cursor style id."""
+        from kinito.cursors import normalize_cursor_style
+
+        cleaned = normalize_cursor_style(style)
+        with self._lock:
+            if self._data.get(CURSOR_STYLE_KEY) == cleaned:
+                return
+            self._data[CURSOR_STYLE_KEY] = cleaned
+            self.save()
+
     def get_sfx_channel_volumes(self) -> dict[str, int]:
         """Return per-sound SFX volumes (missing keys mean 100%)."""
         raw = self._data.get(SFX_CHANNEL_VOLUMES_KEY, {})
@@ -354,4 +404,55 @@ class SettingsStore:
             if self._data.get(SFX_CHANNEL_VOLUMES_KEY) == cleaned:
                 return
             self._data[SFX_CHANNEL_VOLUMES_KEY] = cleaned
+            self.save()
+
+    def get_activity_weights(self) -> dict[str, int]:
+        """Return per-activity chance weights 0–100 (missing keys mean 100%)."""
+        from content.activity_weights import normalize_activity_weights
+
+        return normalize_activity_weights(self._data.get(ACTIVITY_WEIGHTS_KEY, {}))
+
+    def set_activity_weights(self, weights: dict[str, int] | None) -> None:
+        """Replace the whole per-activity weight map."""
+        from content.activity_weights import normalize_activity_weights
+
+        cleaned = normalize_activity_weights(weights or {})
+        with self._lock:
+            if self._data.get(ACTIVITY_WEIGHTS_KEY) == cleaned:
+                return
+            self._data[ACTIVITY_WEIGHTS_KEY] = cleaned
+            self.save()
+
+    def get_activity_weights(self) -> dict[str, int]:
+        """Return per-activity chance weights 0–100 (missing keys mean 100%)."""
+        from content.activity_weights import normalize_activity_weights
+
+        return normalize_activity_weights(self._data.get(ACTIVITY_WEIGHTS_KEY, {}))
+
+    def set_activity_weights(self, weights: dict[str, int] | None) -> None:
+        """Replace the whole per-activity weight map."""
+        from content.activity_weights import normalize_activity_weights
+
+        cleaned = normalize_activity_weights(weights or {})
+        with self._lock:
+            if self._data.get(ACTIVITY_WEIGHTS_KEY) == cleaned:
+                return
+            self._data[ACTIVITY_WEIGHTS_KEY] = cleaned
+            self.save()
+
+    def get_activity_weights(self) -> dict[str, int]:
+        """Return per-activity chance weights 0–100 (missing keys mean 100%)."""
+        from content.activity_weights import normalize_activity_weights
+
+        return normalize_activity_weights(self._data.get(ACTIVITY_WEIGHTS_KEY, {}))
+
+    def set_activity_weights(self, weights: dict[str, int] | None) -> None:
+        """Replace the whole per-activity weight map."""
+        from content.activity_weights import normalize_activity_weights
+
+        cleaned = normalize_activity_weights(weights or {})
+        with self._lock:
+            if self._data.get(ACTIVITY_WEIGHTS_KEY) == cleaned:
+                return
+            self._data[ACTIVITY_WEIGHTS_KEY] = cleaned
             self.save()

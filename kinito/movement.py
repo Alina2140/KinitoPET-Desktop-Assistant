@@ -1807,6 +1807,10 @@ class MovementMixin:
         """No-op unless PaintMixin is mixed in."""
         return False
 
+    def maybe_trigger_kinito_note(self) -> bool:
+        """No-op unless StickyNotesMixin is mixed in."""
+        return False
+
     def maybe_trigger_sticky_notes_recall(self) -> bool:
         """No-op unless StickyNotesMixin is mixed in."""
         return False
@@ -2183,6 +2187,7 @@ class MovementMixin:
         self.maybe_trigger_blue_screen()
         self.maybe_trigger_random_ad()
         self.maybe_trigger_ambient_reminder()
+        self.maybe_trigger_kinito_note()
         self.maybe_trigger_terminal()
         if self.maybe_trigger_screen_comment():
             time.sleep(self._idle_wait_before_next_action())
@@ -2212,6 +2217,8 @@ class MovementMixin:
 
             speech_chance *= seasonal_multiplier("speech_chance_mult")
             menu_chance *= seasonal_multiplier("menu_action_mult")
+        activity_mult = getattr(self, "_activity_chance_mult", lambda _id: 1.0)
+        speech_chance *= activity_mult("random_speech")
         if (
             random.random() < speech_chance
             and self._allow_random_questions
@@ -2361,10 +2368,13 @@ class MovementMixin:
             idle_roll = random.random()
             focus_mode = getattr(self, "_focus_mode", False)
             game_active = getattr(self, "_is_game_active", lambda: False)()
+            activity_mult = getattr(self, "_activity_chance_mult", lambda _id: 1.0)
+            reading_chance = self.IDLE_READING_CHANCE * activity_mult("idle_reading")
+            fancy_chance = self.IDLE_FANCY_CHANCE * activity_mult("idle_fancy")
             if (
                 not focus_mode
                 and not game_active
-                and idle_roll < self.IDLE_READING_CHANCE
+                and idle_roll < reading_chance
                 and self._allow_random_questions
             ):
                 self._run_reading_idle()
@@ -2372,7 +2382,7 @@ class MovementMixin:
             if (
                 not focus_mode
                 and not game_active
-                and idle_roll < self.IDLE_READING_CHANCE + self.IDLE_FANCY_CHANCE
+                and idle_roll < reading_chance + fancy_chance
                 and self._allow_random_questions
                 and self._can_initiate_spontaneous_speech()
             ):

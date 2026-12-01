@@ -85,6 +85,8 @@ def apply_dialog_ui(app, spec: DialogSpec) -> None:
             buttons = settings_toggles_options_for(app)
         elif spec.marker == dlg.SFX_VOLUME_MENU_MARKER:
             buttons = sfx_volume_menu_options_for(app)
+        elif spec.marker == dlg.CURSOR_MENU_MARKER:
+            buttons = cursor_options_for(app)
         elif spec.marker == dlg.ACTIONS_MENU_MARKER:
             buttons = actions_options_for(app)
         else:
@@ -103,6 +105,27 @@ def _button_images_for(app, spec, buttons):
         images = {}
         for index, label in enumerate(buttons, start=1):
             image = dice_face_image(app.root, index)
+            if image is not None:
+                images[label] = image
+        return images
+    if spec.marker == dlg.CURSOR_MENU_MARKER:
+        from kinito.cursors import (
+            CURSOR_STYLE_HAND,
+            CURSOR_STYLE_POINTER,
+            CURSOR_STYLE_SQUID,
+            CURSOR_STYLE_SYSTEM,
+            cursor_style_image,
+        )
+
+        styles = {
+            dlg.BUTTON_CURSOR_SYSTEM: CURSOR_STYLE_SYSTEM,
+            dlg.BUTTON_CURSOR_POINTER: CURSOR_STYLE_POINTER,
+            dlg.BUTTON_CURSOR_HAND: CURSOR_STYLE_HAND,
+            dlg.BUTTON_CURSOR_SQUID: CURSOR_STYLE_SQUID,
+        }
+        images = {}
+        for label in buttons:
+            image = cursor_style_image(app.root, styles.get(label, ""))
             if image is not None:
                 images[label] = image
         return images
@@ -187,6 +210,8 @@ def settings_options_for(app) -> list[str]:
             dlg.BUTTON_TEXT_SIZE,
             dlg.BUTTON_RESET_MOOD,
             dlg.BUTTON_MENU_BUTTONS,
+            dlg.BUTTON_ACTIVITIES,
+            dlg.BUTTON_CURSOR,
             dlg.BUTTON_REMEMBER,
             dlg.BUTTON_FORGET,
             dlg.BUTTON_SHOW_CREDITS,
@@ -206,6 +231,9 @@ _SFX_CHANNEL_BUTTONS: dict[str, str] = {
     "bomp": dlg.BUTTON_SFX_BOMP,
     "snoring": dlg.BUTTON_SFX_SNORING,
     "timer": dlg.BUTTON_SFX_TIMER,
+    "battleships_hit": dlg.BUTTON_SFX_BATTLESHIPS_HIT,
+    "battleships_sunk": dlg.BUTTON_SFX_BATTLESHIPS_SUNK,
+    "battleships_splash": dlg.BUTTON_SFX_BATTLESHIPS_SPLASH,
 }
 
 
@@ -221,8 +249,22 @@ def sfx_volume_menu_options_for(app) -> list[str]:
     return buttons
 
 
+def cursor_options_for(app) -> list[str]:
+    """Return cursor style picker buttons, plus Back."""
+    return [
+        dlg.BUTTON_CURSOR_SYSTEM,
+        dlg.BUTTON_CURSOR_POINTER,
+        dlg.BUTTON_CURSOR_HAND,
+        dlg.BUTTON_CURSOR_SQUID,
+        dlg.BUTTON_BACK,
+    ]
+
+
 def settings_toggles_options_for(app) -> list[str]:
     """Return Settings on/off toggle labels showing each feature's current state."""
+    ads_label = (
+        dlg.BUTTON_ADS_ON if getattr(app, "_ads_enabled", True) else dlg.BUTTON_ADS_OFF
+    )
     screen_effects_label = (
         dlg.BUTTON_SCREEN_EFFECTS_ON
         if getattr(app, "_screen_effects_enabled", True)
@@ -247,6 +289,11 @@ def settings_toggles_options_for(app) -> list[str]:
         dlg.BUTTON_PAINT_RECALL_ON
         if getattr(app, "_paint_recall_enabled", True)
         else dlg.BUTTON_PAINT_RECALL_OFF
+    )
+    kinito_notes_label = (
+        dlg.BUTTON_KINITO_NOTES_ON
+        if getattr(app, "_kinito_notes_enabled", True)
+        else dlg.BUTTON_KINITO_NOTES_OFF
     )
     snoring_label = (
         dlg.BUTTON_SNORING_ON
@@ -322,12 +369,14 @@ def settings_toggles_options_for(app) -> list[str]:
         app,
         [
             screen_effects_label,
+            ads_label,
             reminders_label,
             app_awareness_label,
             screen_comments_label,
             paint_recall_label,
             paint_requests_label,
             sticky_notes_recall_label,
+            kinito_notes_label,
             snoring_label,
             sleep_talk_label,
             sound_effects_label,
@@ -720,6 +769,9 @@ def _menu_action_handlers() -> dict[str, Handler]:
         dlg.BUTTON_SET_FOCUS_TIMER: lambda a: a.open_focus_timer_controls(),
         dlg.BUTTON_SCREEN_EFFECTS_ON: lambda a: a.toggle_screen_effects(),
         dlg.BUTTON_SCREEN_EFFECTS_OFF: lambda a: a.toggle_screen_effects(),
+        dlg.BUTTON_ADS: lambda a: a.toggle_ads(),
+        dlg.BUTTON_ADS_ON: lambda a: a.toggle_ads(),
+        dlg.BUTTON_ADS_OFF: lambda a: a.toggle_ads(),
         dlg.BUTTON_REMINDERS_ON: lambda a: a.toggle_ambient_reminders(),
         dlg.BUTTON_REMINDERS_OFF: lambda a: a.toggle_ambient_reminders(),
         dlg.BUTTON_APP_AWARENESS_ON: lambda a: a.toggle_app_awareness(),
@@ -740,6 +792,9 @@ def _menu_action_handlers() -> dict[str, Handler]:
         dlg.BUTTON_STICKY_NOTES_RECALL: lambda a: a.toggle_sticky_notes_recall(),
         dlg.BUTTON_STICKY_NOTES_RECALL_ON: lambda a: a.toggle_sticky_notes_recall(),
         dlg.BUTTON_STICKY_NOTES_RECALL_OFF: lambda a: a.toggle_sticky_notes_recall(),
+        dlg.BUTTON_KINITO_NOTES: lambda a: a.toggle_kinito_notes(),
+        dlg.BUTTON_KINITO_NOTES_ON: lambda a: a.toggle_kinito_notes(),
+        dlg.BUTTON_KINITO_NOTES_OFF: lambda a: a.toggle_kinito_notes(),
         dlg.BUTTON_SNORING_OFF: lambda a: a.toggle_snoring(),
         dlg.BUTTON_SLEEP_TALK: lambda a: a.toggle_sleep_talk(),
         dlg.BUTTON_SLEEP_TALK_ON: lambda a: a.toggle_sleep_talk(),
@@ -761,6 +816,7 @@ def _menu_action_handlers() -> dict[str, Handler]:
         dlg.BUTTON_MUSIC_COMMENTS_OFF: lambda a: a.toggle_music_comments(),
         dlg.BUTTON_TTS_VOLUME: lambda a: a.offer_tts_volume_picker(),
         dlg.BUTTON_SFX_VOLUME: lambda a: a.offer_sfx_volume_menu(),
+        dlg.BUTTON_CURSOR: lambda a: a.offer_cursor_picker(),
         dlg.BUTTON_MUSIC_FOLDER: lambda a: a.root.after(0, a.choose_music_folder),
         dlg.BUTTON_SPECIAL_DAYS: lambda a: a.toggle_special_days(),
         dlg.BUTTON_SPECIAL_DAYS_ON: lambda a: a.toggle_special_days(),
@@ -776,6 +832,7 @@ def _menu_action_handlers() -> dict[str, Handler]:
         dlg.BUTTON_TRIVIA_RECAP_OFF: lambda a: a.toggle_trivia_recap(),
         dlg.BUTTON_RESET_MOOD: lambda a: a.reset_mood(),
         dlg.BUTTON_MENU_BUTTONS: lambda a: a.open_menu_button_settings(),
+        dlg.BUTTON_ACTIVITIES: lambda a: a.open_activity_settings(),
         dlg.BUTTON_ADJUST_COLORS: lambda a: a.open_color_settings(),
         dlg.BUTTON_TEXT_SIZE: lambda a: a.open_text_size_settings(),
         dlg.BUTTON_BROWSER_SYSTEM: lambda a: a.toggle_browser_mode(),
@@ -1091,6 +1148,22 @@ def _handle_tts_volume(app, response: str) -> None:
         app.set_tts_volume(volume)
 
 
+def _handle_cursor_menu(app, response: str) -> None:
+    """Apply a cursor style from the picker."""
+    if response == dlg.BUTTON_BACK:
+        _open_settings_menu(app)
+        return
+    styles = {
+        dlg.BUTTON_CURSOR_SYSTEM: "system",
+        dlg.BUTTON_CURSOR_POINTER: "pointer",
+        dlg.BUTTON_CURSOR_HAND: "hand",
+        dlg.BUTTON_CURSOR_SQUID: "squid",
+    }
+    style = styles.get(response)
+    if style is not None and hasattr(app, "set_cursor_style"):
+        app.set_cursor_style(style)
+
+
 def _handle_sfx_volume_menu(app, response: str) -> None:
     """Open the master or per-channel Soft/Normal/Loud picker."""
     if response == dlg.BUTTON_BACK:
@@ -1398,6 +1471,11 @@ DIALOG_SPECS: tuple[DialogSpec, ...] = (
         dlg.WHO_BEST_FRIEND_QUESTION,
         DialogUI("textbox", textbox_prompt=dlg.WHO_BEST_FRIEND_QUESTION),
         _handle_who_best_friend,
+    ),
+    DialogSpec(
+        dlg.CURSOR_MENU_MARKER,
+        DialogUI("buttons"),
+        _handle_cursor_menu,
     ),
     DialogSpec(
         dlg.SFX_VOLUME_MENU_MARKER,

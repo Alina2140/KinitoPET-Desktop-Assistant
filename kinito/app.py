@@ -57,12 +57,14 @@ from kinito.assets import (
     standing_direction_from_path,
     reading_direction_from_stem,
 )
+from kinito.features.activity_settings import ActivitySettingsMixin
 from kinito.features.ads import AdsMixin
 from kinito.features.app_awareness import AppAwarenessMixin
 from kinito.features.browser import BrowserMixin
 from kinito.features.camera import CameraMixin
 from kinito.features.color_settings import ColorSettingsMixin
 from kinito.features.content import ContentMixin
+from kinito.features.cursor_settings import CursorSettingsMixin
 from kinito.features.fake_terminal import FakeTerminalMixin
 from kinito.features.games import GamesMixin
 from kinito.features.glitch import GlitchMixin
@@ -173,6 +175,8 @@ class FloatingAssistant(
     TextSettingsMixin,
     FakeTerminalMixin,
     StickyNotesMixin,
+    ActivitySettingsMixin,
+    CursorSettingsMixin,
     MovementMixin,
     MoodMixin,
     HugMixin,
@@ -312,6 +316,7 @@ class FloatingAssistant(
         self._browser_use_system = self._settings.get("browser_use_system", True)
         self._init_game_scores()
         self._screen_effects_enabled = self._settings.get("screen_effects_enabled", True)
+        self._ads_enabled = self._settings.get("ads_enabled", True)
         self._ambient_reminders_enabled = self._settings.get(
             "ambient_reminders_enabled", True
         )
@@ -332,6 +337,8 @@ class FloatingAssistant(
             "sticky_notes_recall_enabled", True
         )
         self._last_sticky_notes_recall_at = 0.0
+        self._kinito_notes_enabled = self._settings.get("kinito_notes_enabled", True)
+        self._last_kinito_note_at = 0.0
         self._terminal_enabled = self._settings.get("terminal_enabled", True)
         self._last_terminal_at = 0.0
         self._terminal_window = None
@@ -377,6 +384,9 @@ class FloatingAssistant(
             get_hidden_menu() if callable(get_hidden_menu) else set()
         )
         self._menu_settings_window = None
+        self._activity_weights = self._settings.get_activity_weights()
+        self._activity_settings_window = None
+        self._cursor_style = self._settings.get_cursor_style()
         self._init_app_awareness(
             enabled=self._settings.get("app_awareness_enabled", True)
         )
@@ -456,6 +466,7 @@ class FloatingAssistant(
         self.mouse_click_offset_y = 0
         self.setup_mouse_bindings()
         self._start_mouse_attention()
+        self._apply_saved_cursor_style()
         self.root.after(300, self._schedule_startup_line)
 
     def _log_optional_deps(self):
@@ -482,6 +493,7 @@ class FloatingAssistant(
             screen_effects_enabled=bool(
                 getattr(self, "_screen_effects_enabled", True)
             ),
+            ads_enabled=bool(getattr(self, "_ads_enabled", True)),
             ambient_reminders_enabled=bool(
                 getattr(self, "_ambient_reminders_enabled", True)
             ),
@@ -500,6 +512,7 @@ class FloatingAssistant(
             sticky_notes_recall_enabled=bool(
                 getattr(self, "_sticky_notes_recall_enabled", True)
             ),
+            kinito_notes_enabled=bool(getattr(self, "_kinito_notes_enabled", True)),
             snoring_enabled=bool(getattr(self, "_snoring_enabled", True)),
             sleep_talk_enabled=bool(getattr(self, "_sleep_talk_enabled", True)),
             sound_effects_enabled=bool(
@@ -534,6 +547,9 @@ class FloatingAssistant(
         set_hidden_menu = getattr(store, "set_hidden_menu_buttons", None)
         if callable(set_hidden_menu):
             set_hidden_menu(getattr(self, "_hidden_menu_buttons", set()))
+        set_weights = getattr(store, "set_activity_weights", None)
+        if callable(set_weights):
+            set_weights(getattr(self, "_activity_weights", {}) or {})
 
     def _schedule_startup_line(self):
         """Start the welcome speech in a background thread after a short delay."""
@@ -1431,6 +1447,7 @@ class FloatingAssistant(
         self.end_hug()
         self.hide_screen_glitch()
         self.hide_blue_screen()
+        self._restore_cursor_on_exit()
         line = pick_goodbye_line(
             self.get_mood() if hasattr(self, "get_mood") else None,
             self.get_mood_intensity() if hasattr(self, "get_mood_intensity") else 0.0,
@@ -1475,6 +1492,7 @@ class FloatingAssistant(
         self.end_hug()
         self.hide_screen_glitch()
         self.hide_blue_screen()
+        self._restore_cursor_on_exit()
 
     def _start_worker_threads(self):
         """Start movement, idle animation, and speech-bubble position update loops."""
@@ -1597,12 +1615,14 @@ class FloatingAssistant(
     def get_sfx_channel_volume(self, channel_id: str) -> int:
         """Return one channel's volume (0–100); missing channels default to 100."""
         from kinito.settings_store import clamp_sfx_volume
-        from kinito.sfx_channels import SFX_CHANNEL_IDS
+        from kinito.sfx_channels import SFX_CHANNEL_IDS, channel_default_volume
 
         if channel_id not in SFX_CHANNEL_IDS:
             return 100
         volumes = getattr(self, "_sfx_channel_volumes", None) or {}
-        return clamp_sfx_volume(volumes.get(channel_id, 100))
+        return clamp_sfx_volume(
+            volumes.get(channel_id, channel_default_volume(channel_id))
+        )
 
     def offer_sfx_volume_menu(self) -> None:
         """Open the SFX volume submenu (all sounds + per-effect entries)."""

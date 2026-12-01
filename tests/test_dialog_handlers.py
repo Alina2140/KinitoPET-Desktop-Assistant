@@ -533,6 +533,18 @@ def test_handle_menu_toggle_trivia_recap(mock_app):
     mock_app.toggle_trivia_recap.assert_called_once()
 
 
+def test_handle_menu_open_activities(mock_app):
+    spec = find_dialog_spec(dlg.SETTINGS_MENU_QUESTION)
+    handle_dialog_response(mock_app, spec, dlg.BUTTON_ACTIVITIES)
+    mock_app.open_activity_settings.assert_called_once()
+
+
+def test_handle_menu_toggle_ads(mock_app):
+    spec = find_dialog_spec(dlg.SETTINGS_TOGGLES_QUESTION)
+    handle_dialog_response(mock_app, spec, dlg.BUTTON_ADS_OFF)
+    mock_app.toggle_ads.assert_called_once()
+
+
 def test_handle_menu_toggle_focus(mock_app):
     spec = find_dialog_spec(dlg.MODES_MENU_QUESTION)
     handle_dialog_response(mock_app, spec, dlg.BUTTON_FOCUS)

@@ -170,6 +170,19 @@ STICKY_NOTES_RECALL_OFF_LINES = [
     "No more random note surprises. I'll wait for you to check the list.",
     "Note recalls disabled. Sticky notes stay in the folder. For now.",
 ]
+
+KINITO_NOTES_ON_LINES = [
+    "I may leave you a little note now and then.",
+    "My own notes are back on. I have so much to write!",
+    "Kinito notes enabled. I'll write things down.",
+]
+
+KINITO_NOTES_OFF_LINES = [
+    "Okay. I'll stop writing notes. I'll just remember everything instead.",
+    "No more notes from me. The list is all yours.",
+    "Kinito notes disabled. My thoughts stay inside. For now.",
+]
+
 DICE_GUESS_QUESTION = "Guess the dice roll! Pick a number from 1 to 6!"
 
 MAGIC_8_BALL_MARKER = "magic 8-ball"
@@ -856,7 +869,7 @@ MEMORY_EMPTY_LINE = (
     "I don't have anything saved about you yet. Tell me about yourself! I'll listen carefully."
 )
 MEMORY_SAVED_LINE = (
-    "Saved! Your memories are tucked away again. Carefully. Permanently. Mostly."
+    "Saved! All memories are tucked away again. Carefully. Permanently. Mostly."
 )
 MEMORY_FORGET_CONFIRM_TITLE = "Forget everything?"
 MEMORY_FORGET_CONFIRM_MESSAGE = (
@@ -879,6 +892,16 @@ SCREEN_EFFECTS_OFF_LINES = [
     "Screen effects off. I'll behave. Visually. Other things remain.",
     "No more glitches. The static goes back to sleep. Under the pixels.",
     "Visual effects disabled. Your desktop is safe. For now.",
+]
+
+ADS_ON_LINES = [
+    "Ad popups on. Totally legitimate offers. Trust me. I'm the ad.",
+    "Advertising enabled. You will hear about great products. From me.",
+]
+
+ADS_OFF_LINES = [
+    "Ad popups off. No more commercials. The void remains ad-free.",
+    "Ads disabled. Capitalism loses again. You're welcome.",
 ]
 
 REMINDERS_ON_LINES = [
@@ -1165,10 +1188,31 @@ MOOD_RESET_LINES = [
     "Emotional slate wiped. Hi. I'm fine. Newly fine.",
 ]
 
+CURSOR_MENU_MARKER = "which cursor should i lend you"
+CURSOR_MENU_QUESTION = (
+    "Which cursor should I lend you? Mine are pixel-perfect. "
+    "Yours can go back anytime. Current: {style}."
+)
+CURSOR_SET_LINES = [
+    "Cursor swapped. Enjoy the {style} edition. It suits you.",
+    "Your pointer is now {style}-flavored.",
+    "{style} cursor installed!",
+]
+CURSOR_UNAVAILABLE_LINES = [
+    "I couldn't swap the cursor — missing cursor art, maybe?",
+    "Cursor change failed. Your old pointer stays.",
+]
+
 MENU_BUTTONS_OPEN_LINES = [
     "Here's the menu button list. Check what you want to see.",
     "Customize the menus. Tick boxes. Make it yours.",
     "Menu buttons panel open. Hide what you don't need.",
+]
+
+ACTIVITY_SETTINGS_OPEN_LINES = [
+    "Here's everything I might do on my own. Slide the chances around.",
+    "Activity control panel. Less of me, more of me — your pick.",
+    "Tune my randomness. Zero percent means never. I won't be sad. Much.",
 ]
 
 COLOR_SETTINGS_OPEN_LINES = [
@@ -1703,6 +1747,9 @@ BUTTON_MOOD = "Mood"
 BUTTON_SCREEN_EFFECTS = "Screen Effects"
 BUTTON_SCREEN_EFFECTS_ON = "Screen Effects on"
 BUTTON_SCREEN_EFFECTS_OFF = "Screen Effects off"
+BUTTON_ADS = "Ad Popups"
+BUTTON_ADS_ON = "Ad Popups on"
+BUTTON_ADS_OFF = "Ad Popups off"
 BUTTON_REMINDERS = "Reminders"
 BUTTON_REMINDERS_ON = "Reminders on"
 BUTTON_REMINDERS_OFF = "Reminders off"
@@ -1752,6 +1799,9 @@ BUTTON_SFX_WOOSH = "Throw"
 BUTTON_SFX_BOMP = "Bomp"
 BUTTON_SFX_SNORING = "Snoring"
 BUTTON_SFX_TIMER = "Timer"
+BUTTON_SFX_BATTLESHIPS_HIT = "Battleships Hit"
+BUTTON_SFX_BATTLESHIPS_SUNK = "Battleships Sunk"
+BUTTON_SFX_BATTLESHIPS_SPLASH = "Battleships Splash"
 BUTTON_MUSIC_FOLDER = "Music Folder"
 BUTTON_SPECIAL_DAYS = "Special Days"
 BUTTON_SPECIAL_DAYS_ON = "Special Days on"
@@ -1767,6 +1817,12 @@ BUTTON_TRIVIA_RECAP_ON = "Trivia Answers on"
 BUTTON_TRIVIA_RECAP_OFF = "Trivia Answers off"
 BUTTON_RESET_MOOD = "Reset Mood"
 BUTTON_MENU_BUTTONS = "Menu Buttons"
+BUTTON_ACTIVITIES = "Activities"
+BUTTON_CURSOR = "Cursor"
+BUTTON_CURSOR_SYSTEM = "Normal cursor"
+BUTTON_CURSOR_POINTER = "Kinito pointer"
+BUTTON_CURSOR_HAND = "Kinito hand"
+BUTTON_CURSOR_SQUID = "Kinito squid"
 BUTTON_ADJUST_COLORS = "Adjust colors"
 BUTTON_TEXT_SIZE = "Text size"
 BUTTON_CHAT = "Chat"
@@ -1838,6 +1894,9 @@ BUTTON_CREDITS_SNAKE_SOUND = "Snake sound (GitHub)"
 BUTTON_STICKY_NOTES_RECALL = "Note Popups"
 BUTTON_STICKY_NOTES_RECALL_ON = "Note Popups on"
 BUTTON_STICKY_NOTES_RECALL_OFF = "Note Popups off"
+BUTTON_KINITO_NOTES = "Kinito Notes"
+BUTTON_KINITO_NOTES_ON = "Kinito Notes on"
+BUTTON_KINITO_NOTES_OFF = "Kinito Notes off"
 BUTTON_PAINT_REQUESTS = "Paint Requests"
 BUTTON_PAINT_REQUESTS_ON = "Paint Requests on"
 BUTTON_PAINT_REQUESTS_OFF = "Paint Requests off"
