@@ -31,6 +31,8 @@ DEFAULT_BOOL_SETTINGS: dict[str, bool] = {
     "sleep_talk_enabled": True,
     "sound_effects_enabled": True,
     "window_grab_enabled": True,
+    "pets_enabled": True,
+    "pets_spawn_at_startup": False,
     "tts_enabled": True,
     "player_focus_enabled": True,
     "music_comments_enabled": True,
@@ -51,6 +53,7 @@ DEFAULT_INT_SETTINGS: dict[str, int] = {
     "sfx_volume": 100,
     "music_volume": 75,
     "text_size": 10,
+    "pets_max_count": 1,
 }
 
 # Color settings (#rrggbb); invalid values fall back to the default.
@@ -77,6 +80,10 @@ TEXT_SIZE_MIN = 8
 TEXT_SIZE_MAX = 24
 TEXT_SIZE_DEFAULT = 10
 
+PETS_MAX_COUNT_MIN = 1
+PETS_MAX_COUNT_MAX = 3
+PETS_MAX_COUNT_DEFAULT = 1
+
 # Back-compat alias used by older tests/imports.
 DEFAULT_SETTINGS = DEFAULT_BOOL_SETTINGS
 
@@ -85,6 +92,8 @@ MUSIC_FOLDER_KEY = "music_folder"
 SFX_CHANNEL_VOLUMES_KEY = "sfx_channel_volumes"
 ACTIVITY_WEIGHTS_KEY = "activity_weights"
 CURSOR_STYLE_KEY = "cursor_style"
+PET_ENABLED_SPRITES_KEY = "pet_enabled_sprites"
+PET_STARTUP_SPRITES_KEY = "pet_startup_sprites"
 ACTIVITY_WEIGHTS_KEY = "activity_weights"
 ACTIVITY_WEIGHTS_KEY = "activity_weights"
 
@@ -114,6 +123,15 @@ def clamp_music_volume(value: int | float) -> int:
     except (TypeError, ValueError):
         return MUSIC_VOLUME_DEFAULT
     return max(MUSIC_VOLUME_MIN, min(MUSIC_VOLUME_MAX, volume))
+
+
+def clamp_pets_max_count(value: int | float) -> int:
+    """Clamp the simultaneous pet count to the supported 1–3 range."""
+    try:
+        count = int(round(float(value)))
+    except (TypeError, ValueError):
+        return PETS_MAX_COUNT_DEFAULT
+    return max(PETS_MAX_COUNT_MIN, min(PETS_MAX_COUNT_MAX, count))
 
 
 def clamp_text_size(value: int | float) -> int:
@@ -153,8 +171,7 @@ class SettingsStore:
             SFX_CHANNEL_VOLUMES_KEY: {},
             ACTIVITY_WEIGHTS_KEY: {},
             CURSOR_STYLE_KEY: "system",
-            ACTIVITY_WEIGHTS_KEY: {},
-            ACTIVITY_WEIGHTS_KEY: {},
+            PET_STARTUP_SPRITES_KEY: [],
         }
 
     @staticmethod
@@ -212,6 +229,10 @@ class SettingsStore:
                 data[key] = clamp_music_volume(value if value is not None else default)
             elif key == "text_size":
                 data[key] = clamp_text_size(value if value is not None else default)
+            elif key == "pets_max_count":
+                data[key] = clamp_pets_max_count(
+                    value if value is not None else default
+                )
             elif isinstance(value, bool):
                 data[key] = default
             elif isinstance(value, int):
@@ -245,16 +266,16 @@ class SettingsStore:
         data[CURSOR_STYLE_KEY] = normalize_cursor_style(
             raw.get(CURSOR_STYLE_KEY, "system")
         )
-        from content.activity_weights import normalize_activity_weights
-
-        data[ACTIVITY_WEIGHTS_KEY] = normalize_activity_weights(
-            raw.get(ACTIVITY_WEIGHTS_KEY, {})
-        )
-        from content.activity_weights import normalize_activity_weights
-
-        data[ACTIVITY_WEIGHTS_KEY] = normalize_activity_weights(
-            raw.get(ACTIVITY_WEIGHTS_KEY, {})
-        )
+        if PET_ENABLED_SPRITES_KEY in raw and isinstance(
+            raw.get(PET_ENABLED_SPRITES_KEY), str
+        ):
+            data[PET_ENABLED_SPRITES_KEY] = raw[PET_ENABLED_SPRITES_KEY]
+        startup_sprites = raw.get(PET_STARTUP_SPRITES_KEY, [])
+        if isinstance(startup_sprites, list):
+            data[PET_STARTUP_SPRITES_KEY] = [
+                str(item) for item in startup_sprites
+                if isinstance(item, str) and item.strip()
+            ]
         return data
 
     def get(self, key: str, default: bool | None = None) -> bool:
@@ -279,6 +300,8 @@ class SettingsStore:
                 return clamp_music_volume(value)
             if key == "text_size":
                 return clamp_text_size(value)
+            if key == "pets_max_count":
+                return clamp_pets_max_count(value)
             return value
         if default is not None:
             return int(default)
@@ -310,6 +333,8 @@ class SettingsStore:
                         coerced = clamp_music_volume(value)
                     elif key == "text_size":
                         coerced = clamp_text_size(value)
+                    elif key == "pets_max_count":
+                        coerced = clamp_pets_max_count(value)
                     else:
                         try:
                             coerced = int(value)
@@ -406,21 +431,41 @@ class SettingsStore:
             self._data[SFX_CHANNEL_VOLUMES_KEY] = cleaned
             self.save()
 
-    def get_activity_weights(self) -> dict[str, int]:
-        """Return per-activity chance weights 0–100 (missing keys mean 100%)."""
-        from content.activity_weights import normalize_activity_weights
+    def get_pet_startup_sprites(self) -> list[str]:
+        """Return the pet sprite ids present at last shutdown (may repeat)."""
+        raw = self._data.get(PET_STARTUP_SPRITES_KEY, [])
+        if not isinstance(raw, list):
+            return []
+        return [str(item) for item in raw if isinstance(item, str) and item.strip()]
 
-        return normalize_activity_weights(self._data.get(ACTIVITY_WEIGHTS_KEY, {}))
-
-    def set_activity_weights(self, weights: dict[str, int] | None) -> None:
-        """Replace the whole per-activity weight map."""
-        from content.activity_weights import normalize_activity_weights
-
-        cleaned = normalize_activity_weights(weights or {})
+    def set_pet_startup_sprites(self, sprite_ids: Iterable[str]) -> None:
+        """Persist which pet sprite ids were present at shutdown."""
+        cleaned = [str(item).strip() for item in sprite_ids if str(item).strip()]
         with self._lock:
-            if self._data.get(ACTIVITY_WEIGHTS_KEY) == cleaned:
+            if self._data.get(PET_STARTUP_SPRITES_KEY) == cleaned:
                 return
-            self._data[ACTIVITY_WEIGHTS_KEY] = cleaned
+            self._data[PET_STARTUP_SPRITES_KEY] = cleaned
+            self.save()
+
+    def get_pet_enabled_sprites(self, available_ids: Iterable[str]) -> set[str] | None:
+        """Return enabled pet sprite ids; None means "all available" (default)."""
+        raw = self._data.get(PET_ENABLED_SPRITES_KEY, None)
+        available = {str(sprite_id) for sprite_id in available_ids}
+        if raw is None:
+            return None
+        if not isinstance(raw, str) or not raw.strip():
+            return set()
+        return {part.strip().lower() for part in raw.split(",")} & available
+
+    def set_pet_enabled_sprites(self, sprite_ids: Iterable[str] | None) -> None:
+        """Persist the enabled pet sprite ids (None resets to "all")."""
+        with self._lock:
+            if sprite_ids is None:
+                self._data.pop(PET_ENABLED_SPRITES_KEY, None)
+            else:
+                self._data[PET_ENABLED_SPRITES_KEY] = ",".join(
+                    sorted({str(sprite_id).strip().lower() for sprite_id in sprite_ids})
+                )
             self.save()
 
     def get_activity_weights(self) -> dict[str, int]:
@@ -440,19 +485,4 @@ class SettingsStore:
             self._data[ACTIVITY_WEIGHTS_KEY] = cleaned
             self.save()
 
-    def get_activity_weights(self) -> dict[str, int]:
-        """Return per-activity chance weights 0–100 (missing keys mean 100%)."""
-        from content.activity_weights import normalize_activity_weights
 
-        return normalize_activity_weights(self._data.get(ACTIVITY_WEIGHTS_KEY, {}))
-
-    def set_activity_weights(self, weights: dict[str, int] | None) -> None:
-        """Replace the whole per-activity weight map."""
-        from content.activity_weights import normalize_activity_weights
-
-        cleaned = normalize_activity_weights(weights or {})
-        with self._lock:
-            if self._data.get(ACTIVITY_WEIGHTS_KEY) == cleaned:
-                return
-            self._data[ACTIVITY_WEIGHTS_KEY] = cleaned
-            self.save()

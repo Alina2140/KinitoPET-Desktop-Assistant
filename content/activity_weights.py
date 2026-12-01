@@ -58,6 +58,7 @@ ACTIVITY_SECTIONS: tuple[tuple[str, tuple[ActivityEntry, ...]], ...] = (
             ("paint_request", "Paint requests"),
             ("sticky_notes_recall", "Sticky note popups"),
             ("window_grab", "Window play"),
+            ("pets", "Pet visits"),
         ),
     ),
 )
@@ -80,6 +81,7 @@ ACTIVITY_TOGGLE_ATTRS: dict[str, str] = {
     "paint_request": "_paint_requests_enabled",
     "sticky_notes_recall": "_sticky_notes_recall_enabled",
     "window_grab": "_window_grab_enabled",
+    "pets": "_pets_enabled",
 }
 
 ACTIVITY_WEIGHT_MIN = 0

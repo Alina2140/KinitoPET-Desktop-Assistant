@@ -13,13 +13,15 @@ from PIL import Image, ImageTk
 
 from content import dialogue as dlg
 from content.goodbye_lines import pick_goodbye_line
-from content.startup import pick_startup_line, STARTUP_LINES_WITH_NAME
+from content.startup import STARTUP_LINES_WITH_NAME, pick_startup_line
 from kinito.assets import (
     balconexe_directory,
     ensure_user_media_directories,
     list_hug_sprite_paths,
+    list_mini_sprites,
     list_reading_color_variants,
     list_standing_sprite_paths,
+    reading_direction_from_stem,
     sprite_path_blush_down,
     sprite_path_blush_left,
     sprite_path_blush_right,
@@ -55,7 +57,6 @@ from kinito.assets import (
     sprites_reading_directory,
     sprites_reading_glasses_directory,
     standing_direction_from_path,
-    reading_direction_from_stem,
 )
 from kinito.features.activity_settings import ActivitySettingsMixin
 from kinito.features.ads import AdsMixin
@@ -75,6 +76,7 @@ from kinito.features.mood import MoodMixin
 from kinito.features.music import MusicMixin
 from kinito.features.nudges import NudgesMixin
 from kinito.features.paint import PaintMixin
+from kinito.features.pets import PetsMixin
 from kinito.features.programs import ProgramsMixin
 from kinito.features.screen_comments import ScreenCommentsMixin
 from kinito.features.sticky_notes import StickyNotesMixin
@@ -187,6 +189,7 @@ class FloatingAssistant(
     MusicMixin,
     ProgramsMixin,
     CameraMixin,
+    PetsMixin,
     BrowserMixin,
     AppAwarenessMixin,
 ):
@@ -322,6 +325,21 @@ class FloatingAssistant(
         )
         self._last_nudge_at = 0.0
         self._window_grab_enabled = self._settings.get("window_grab_enabled", True)
+        self._pets = []
+        self._pets_enabled = self._settings.get("pets_enabled", True)
+        self._pets_spawn_at_startup = self._settings.get(
+            "pets_spawn_at_startup", False
+        )
+        self._pets_max_count = self._settings.get_int("pets_max_count", 1)
+        self._pet_sprite_catalog = None
+        self._pet_enabled_sprites = self._settings.get_pet_enabled_sprites(
+            entry["id"] for entry in list_mini_sprites()
+        )
+        self._pet_startup_sprites = self._settings.get_pet_startup_sprites()
+        self._pet_tick_timer = None
+        self._pet_settings_window = None
+        self._last_pet_spawn_at = 0.0
+        self._last_pet_dismiss_at = 0.0
         self._last_window_grab_at = 0.0
         self._window_grab_active = False
         self._window_grab_state = None
@@ -535,6 +553,11 @@ class FloatingAssistant(
                 getattr(self, "_color_guess_voice_enabled", True)
             ),
             trivia_recap_enabled=bool(getattr(self, "_trivia_recap_enabled", True)),
+            pets_max_count=int(getattr(self, "_pets_max_count", 1)),
+            pets_enabled=bool(getattr(self, "_pets_enabled", True)),
+            pets_spawn_at_startup=bool(
+                getattr(self, "_pets_spawn_at_startup", False)
+            ),
             text_size=int(getattr(self, "_text_size", 10)),
             snake_color=self.snake_color(),
             connect_four_color=self.connect_four_color(),
@@ -550,6 +573,9 @@ class FloatingAssistant(
         set_weights = getattr(store, "set_activity_weights", None)
         if callable(set_weights):
             set_weights(getattr(self, "_activity_weights", {}) or {})
+        set_pet_sprites = getattr(store, "set_pet_enabled_sprites", None)
+        if callable(set_pet_sprites):
+            set_pet_sprites(getattr(self, "_pet_enabled_sprites", None))
 
     def _schedule_startup_line(self):
         """Start the welcome speech in a background thread after a short delay."""
@@ -674,6 +700,13 @@ class FloatingAssistant(
             self.speak(line)
         finally:
             self._startup_complete = True
+            if getattr(self, "_pets_spawn_at_startup", False) and hasattr(
+                self, "_spawn_startup_pets"
+            ):
+                try:
+                    self.root.after(0, self._spawn_startup_pets)
+                except tk.TclError:
+                    pass
 
     def _can_initiate_spontaneous_speech(self):
         """Return whether Kinito may ask questions or perform idle actions unprompted."""
@@ -1265,6 +1298,7 @@ class FloatingAssistant(
             "_screen_bounds_timer",
             "_camera_frame_timer",
             "_camera_comment_timer",
+            "_pet_tick_timer",
             "_reminder_tick_timer",
             "_focus_timer_tick_timer",
             "_throw_after_id",
@@ -1441,6 +1475,8 @@ class FloatingAssistant(
             self.stop_background_music()
         self.close_camera()
         self.close_browser()
+        if hasattr(self, "_stop_pets"):
+            self._stop_pets()
         self._ensure_single_game_window()
         if hasattr(self, "_ensure_single_paint_window"):
             self._ensure_single_paint_window()
@@ -1486,6 +1522,8 @@ class FloatingAssistant(
             self.stop_background_music()
         self.close_camera()
         self.close_browser()
+        if hasattr(self, "_stop_pets"):
+            self._stop_pets()
         self._ensure_single_game_window()
         if hasattr(self, "_ensure_single_paint_window"):
             self._ensure_single_paint_window()

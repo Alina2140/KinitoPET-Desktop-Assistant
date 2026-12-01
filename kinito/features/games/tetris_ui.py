@@ -5,7 +5,6 @@ from __future__ import annotations
 import tkinter as tk
 from tkinter import Button, Canvas, Frame, Label
 
-from content import dialogue as dlg
 from content import game_lines
 from kinito.features.games.base import open_game_window
 from kinito.features.games.tetris import (

@@ -297,6 +297,11 @@ MENU_VISIBILITY_SECTIONS: tuple[tuple[str, tuple[MenuEntry, ...]], ...] = (
                 ),
             ),
             (
+                "settings.pets_toggle",
+                "Pet Visits",
+                frozenset({dlg.BUTTON_PETS_ON, dlg.BUTTON_PETS_OFF}),
+            ),
+            (
                 "settings.reset_mood",
                 "Reset Mood",
                 frozenset({dlg.BUTTON_RESET_MOOD}),
@@ -331,6 +336,7 @@ MENU_VISIBILITY_SECTIONS: tuple[tuple[str, tuple[MenuEntry, ...]], ...] = (
                 "Activities",
                 frozenset({dlg.BUTTON_ACTIVITIES}),
             ),
+            ("settings.pets", "Pets", frozenset({dlg.BUTTON_PETS})),
             ("settings.memories", "Memories", frozenset({dlg.BUTTON_REMEMBER})),
             ("settings.forget", "Forget", frozenset({dlg.BUTTON_FORGET})),
             ("settings.credits", "Credits", frozenset({dlg.BUTTON_SHOW_CREDITS})),
@@ -363,6 +369,7 @@ MENU_VISIBILITY_SECTIONS: tuple[tuple[str, tuple[MenuEntry, ...]], ...] = (
             ("actions.game", "Play Game", frozenset({dlg.BUTTON_PLAY_GAME})),
             ("actions.paint", "Paint", frozenset({dlg.BUTTON_PAINT})),
             ("actions.hug", "Hug", frozenset({dlg.BUTTON_GIVE_HUG})),
+            ("actions.pet", "Pet", frozenset({dlg.BUTTON_PET})),
             ("actions.sticky_notes", "Sticky Notes", frozenset({dlg.BUTTON_STICKY_NOTES})),
             ("actions.back", "Back", frozenset({dlg.BUTTON_BACK})),
         ),

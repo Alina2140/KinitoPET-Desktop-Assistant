@@ -63,6 +63,7 @@ def _menu_app(**kwargs):
     app._mood_system_enabled = kwargs.get("mood_system_enabled", True)
     app._color_guess_voice_enabled = kwargs.get("color_guess_voice_enabled", True)
     app._trivia_recap_enabled = kwargs.get("trivia_recap_enabled", True)
+    app._pets_enabled = kwargs.get("pets_enabled", True)
     app._hidden_menu_buttons = kwargs.get("hidden_menu_buttons", set())
     return app
 
@@ -177,6 +178,7 @@ def test_settings_and_actions_options():
         dlg.BUTTON_MENU_BUTTONS,
         dlg.BUTTON_ACTIVITIES,
         dlg.BUTTON_CURSOR,
+        dlg.BUTTON_PETS,
         dlg.BUTTON_REMEMBER,
         dlg.BUTTON_FORGET,
         dlg.BUTTON_SHOW_CREDITS,
@@ -195,6 +197,7 @@ def test_settings_and_actions_options():
         dlg.BUTTON_MENU_BUTTONS,
         dlg.BUTTON_ACTIVITIES,
         dlg.BUTTON_CURSOR,
+        dlg.BUTTON_PETS,
         dlg.BUTTON_REMEMBER,
         dlg.BUTTON_FORGET,
         dlg.BUTTON_SHOW_CREDITS,
@@ -223,6 +226,7 @@ def test_settings_and_actions_options():
         dlg.BUTTON_COLOR_GUESS_VOICE_ON,
         dlg.BUTTON_TRIVIA_RECAP_ON,
         dlg.BUTTON_TERMINAL_ON,
+        dlg.BUTTON_PETS_ON,
         dlg.BUTTON_BACK,
     ]
     assert settings_toggles_options_for(_menu_app(screen_effects_enabled=False))[0] == (
@@ -309,6 +313,7 @@ def test_settings_and_actions_options():
         dlg.BUTTON_COLOR_GUESS_VOICE_ON,
         dlg.BUTTON_TRIVIA_RECAP_ON,
         dlg.BUTTON_TERMINAL_ON,
+        dlg.BUTTON_PETS_ON,
         dlg.BUTTON_BACK,
     ]
 
@@ -324,6 +329,7 @@ def test_settings_and_actions_options():
         dlg.BUTTON_PLAY_GAME,
         dlg.BUTTON_PAINT,
         dlg.BUTTON_STICKY_NOTES,
+        dlg.BUTTON_PET,
         dlg.BUTTON_BACK,
     ]
     assert actions_options_for(_menu_app()) == [
@@ -339,6 +345,7 @@ def test_settings_and_actions_options():
         dlg.BUTTON_PAINT,
         dlg.BUTTON_GIVE_HUG,
         dlg.BUTTON_STICKY_NOTES,
+        dlg.BUTTON_PET,
         dlg.BUTTON_BACK,
     ]
     assert actions_options_for(_menu_app(music_player_minimized=True)) == [
@@ -354,6 +361,7 @@ def test_settings_and_actions_options():
         dlg.BUTTON_PAINT,
         dlg.BUTTON_GIVE_HUG,
         dlg.BUTTON_STICKY_NOTES,
+        dlg.BUTTON_PET,
         dlg.BUTTON_BACK,
     ]
 

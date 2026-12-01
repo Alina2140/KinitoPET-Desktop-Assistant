@@ -35,6 +35,8 @@ A free, open-source desktop companion inspired by **KinitoPET**. Kinito lives on
 | **Music player** | Play MP3s from your PC |
 | **Hug** | Hug sprites + sweet lines |
 | **Mini-games** | Tic-tac-toe, memory, battleships, RPS, trivia, and more (right-click → **Play a Game**) |
+| **Sticky notes** | Place little notes on your desktop and manage them in a list (right-click → **Actions** → **Sticky Notes**) |
+| **Mini pets** | Small companion pets (mini Kinito, Jade, Sam) that wander the desktop, follow Kinito, and dance to music |
 | **Idle animations** | Blinking, reading, magic hat mode, sleep sprites |
 | **Reminders** | Timer with sound after X minutes |
 
@@ -112,6 +114,9 @@ For a **full beginner walkthrough** (screenshots-level detail), see **[docs/INST
 - **Play Music** — pick an MP3 or play a random one from your Music/Downloads folders
 - **Play a Game** — mini-games (quick games and board games including Snake, Hangman, Minesweeper)
 - **Hug** — hug pose sprites + hug line
+- **Sticky Notes** — create a new sticky note on your desktop or open the notes list
+- **Pet** — summon a mini pet (see [Mini pets](#mini-pets))
+- **Pets** — open the pet manager (max pets, per-sprite toggles, startup pets)
 - **Goodbye** — farewell line, then closes the app
 
 ### Spontaneous speech
@@ -123,10 +128,30 @@ While idle, Kinito may:
 - Offer to open the camera, browser, music, or a hug
 - Read a short story or wisdom quote
 - Do a “magic” show with a top hat sprite
+- Summon a mini pet to wander the desktop (see [Mini pets](#mini-pets))
+- Rarely pop up a fake ad image and act surprised (**Ad Popups**; toggle in Settings)
 
 Click the buttons in the speech bubble to respond. Press **Enter** in text boxes to submit.
 
 Unanswered questions close automatically after about **2 minutes**.
+
+### Mini pets
+
+Kinito can call small companion pets onto your desktop — mini versions of Kinito, Jade and Sam.
+
+- **Summon one yourself:** right-click Kinito → **Actions → Pet**, or use the summon buttons in **Settings → Pets**
+- **On his own:** Kinito occasionally summons (and later sends home) a pet while idle — toggle under **Settings → Turn on/off → Pets**
+- **What they do:** pets follow Kinito around, wander off and return, rest, hop, chase your cursor for a bit, dance when music plays, play with each other, and sleep when Kinito sleeps
+- **Interacting:** drag a pet around with the left mouse button (with a little *bomp* sound); right-click a pet → **Send away** to send it off-screen
+
+**Settings → Pets** opens the pet manager:
+
+- Enable/disable each pet sprite individually
+- **Max pets** slider — how many can be on screen at once
+- **Have them here right at startup** — pets appear as soon as Kinito starts
+- **Summon** buttons per sprite, **Summon pet** (random), and **Send all home**
+
+All pet preferences are saved in `userMedia/settings.json`.
 
 ### Easter eggs (intentional behavior)
 
@@ -225,6 +250,10 @@ gameAssets/
 │   └── Blushing/      # head-pet blush frames
 ├── Timer.mp3, Woosh.mp3, StartTalking.mp3, ...       # Sounds
 ├── Programs/balcon.exe                               # Windows TTS (optional fallback: pyttsx3)
+├── minis/                                            # Mini pet sprites (miniKinito.png, miniJade.png, ...)
+├── ads/                                              # Images for rare fake ad popups
+├── cursors/                                          # Optional Kinito-themed cursors
+├── crash/                                            # Crash-screen variants
 ├── secretImages/                                     # Optional images for easter egg
 └── userMedia/                                        # Paintings, memory, and settings
 ```

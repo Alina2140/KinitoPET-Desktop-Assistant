@@ -14,13 +14,13 @@ from content.trivia_questions import (
     check_answer,
     pick_random_question,
 )
+from kinito.features.games import battleships as bs
 from kinito.features.games import color_guess as cg
 from kinito.features.games import connect_four as c4
 from kinito.features.games import hangman as hangman_game
 from kinito.features.games import minesweeper as ms
 from kinito.features.games import snake as snake_game
 from kinito.features.games import tetris as tetris_game
-from kinito.features.games import battleships as bs
 from kinito.features.games.coin_dice import (
     HEADS,
     TAILS,
@@ -79,12 +79,12 @@ from kinito.features.games.tetris import (
     tick_delay_ms as tetris_tick_delay_ms,
 )
 from kinito.features.games.tic_tac_toe import (
-    winning_line,
     EMPTY,
     KINITO,
     PLAYER,
     check_winner,
     choose_ai_move,
+    winning_line,
     winning_move,
 )
 

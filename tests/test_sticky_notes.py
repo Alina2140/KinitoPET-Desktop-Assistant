@@ -358,9 +358,6 @@ def test_sticky_notes_mixin_on_floating_assistant():
     assert hasattr(FloatingAssistant, "toggle_sticky_notes_recall")
 
 
-    assert host.speak.call_args.args[0] in dlg.STICKY_NOTES_RECALL_ON_LINES
-
-
 @pytest.fixture
 def note_editor():
     import tkinter as tk
@@ -535,15 +532,3 @@ def test_note_shift_enter_and_selection_replacement(note_editor):
     note_editor._text.tag_add("sel", "1.7", "1.13")
     note_editor._on_return(plain=True)
     assert note_editor._text.get("1.0", "end-1c") == "• hello\n"
-
-
-def test_sticky_notes_mixin_on_floating_assistant():
-    from kinito.app import FloatingAssistant
-    from kinito.features.sticky_notes import StickyNotesMixin
-
-    assert issubclass(FloatingAssistant, StickyNotesMixin)
-    assert hasattr(FloatingAssistant, "offer_sticky_notes_picker")
-    assert hasattr(FloatingAssistant, "open_sticky_note")
-    assert hasattr(FloatingAssistant, "open_sticky_notes_list")
-    assert hasattr(FloatingAssistant, "speak_sticky_note_line")
-    assert hasattr(FloatingAssistant, "toggle_sticky_notes_recall")

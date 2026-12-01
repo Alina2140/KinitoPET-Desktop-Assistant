@@ -297,7 +297,18 @@ Arbeitsplan: `~/.devin/plans/plan-282bf4382dc5d73a.md` (9 Phasen, commitweise mi
 - `c043813` Pageturn-Sound-Guards: `_reading_sprite_on_screen`, busy-Checks in `_run_surf_movement`/Mouse-Follow-Think
 - `1be8141` Bubble-Härtung: Try/Except um Creation+Dialog-UI (Text-only-Fallback), Reveal-Retry bis 6× (`BUBBLE_REVEAL_MAX_ATTEMPTS`), `_abandon_speech_bubble` gegen unsichtbare Ghosts, `_has_active_speech_bubble` überall
 
-**Phasen 8–9: noch nicht begonnen** (siehe Plan-Datei für Hash-Listen).
+**Phase 8 ABGESCHLOSSEN** — Commit siehe unten, 2070 Tests grün:
+- `3a705f1` Kinito schreibt eigene Sticky Notes (`author`, `KINITO_NOTE_CONTENTS`, Toggle, creepy Open-Lines)
+- `11f3703` Note-Style-Previews in My Notes (Canvas, einheitliche Größe, Footer unten)
+- `44acaf4` 2 Lines angepasst (memory.py-Hunk N/A — Block existiert lokal nicht)
+- `e1b1799`/`f137c38` SKIP: Saved-Websites-/Chat-Actions-Infrastruktur existiert lokal nicht (AI-only)
+- `92c1352` Toolchain-Docs Python 3.14 + `pygame-ce>=2.5.6` + `.venv-py312rc3`-Exclude
+- `5805f26` Activities-Panel (`activity_weights.py`, `activity_settings.py`, Slider 0–100%, `_activity_chance_mult` in allen Triggern); Ad-Popups als eigener Toggle `_ads_enabled`; Cursor/Mini/Crash-Assets
+- `cba7d8c`/`da5c1b9` Cursor-Styles (`kinito/cursors.py`, SetSystemCursor/Restore, `cursor_settings.py`, Cursor-Picker mit Bildern); Sleep-Sprites; HANDLE-argtypes-Fixes
+- `933e42f`/`e513a29` 3 Crash-Varianten (`CRASH_IMAGE_VARIANTS`, transparentes `kinitoHead`-Overlay via `-transparentcolor`, `creature.png`)
+- `265912a` Battleships-SFX (cannon/explosion/splash, Checkbuttons, Channel-Defaults 70, `channel_default_volume`)
+
+**Phase 9: noch nicht begonnen** (siehe Plan-Datei für Hash-Listen).
 
 ### Port-Konventionen (wichtig)
 - AI-Clone: `ai-info/KinitoPet-Desktop-Assistant-AI` auf `2a38f3f`; Diffs via `git show <hash>` dort

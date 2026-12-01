@@ -74,6 +74,13 @@ class MovementMixin:
     MOUSE_FOLLOW_OUTSIDE_MAX_PX = 900
     MOUSE_FOLLOW_COOLDOWN_SECONDS = (15, 35)
     MOUSE_LOOK_STANCE_SECONDS = 1.0
+    PET_LOOK_RADIUS_PX = 500
+    PET_LOOK_CHANCE = 0.004
+    PET_LOOK_SECONDS = (2.0, 4.0)
+    PET_LOOK_COOLDOWN_SECONDS = (15.0, 30.0)
+    PET_REACT_RADIUS_PX = 170
+    PET_REACT_CHANCE = 0.012
+    PET_REACT_COOLDOWN_SECONDS = (60.0, 120.0)
     DIZZY_ORBIT_MIN_RADIUS_PX = 55
     DIZZY_ORBIT_MAX_RADIUS_PX = 230
     DIZZY_ORBIT_REVOLUTIONS = 8
@@ -1236,6 +1243,99 @@ class MovementMixin:
         self._mouse_look_direction = direction
         self.change_sprite(sprite)
 
+    def _update_pet_look(self, now: float) -> bool:
+        """Occasionally watch the nearest nearby pet with the look sprites."""
+        pets = [
+            p
+            for p in getattr(self, "_pets", [])
+            if not p.destroyed
+            and not p.dragging
+            and not getattr(p, "sleeping", False)
+        ]
+        center_x, center_y = self._buddy_center()
+
+        def _pet_center(pet):
+            try:
+                w, h = pet._pet_draw_size()
+            except Exception:
+                w = h = 0.0
+            return pet.x + w / 2.0, pet.y + h / 2.0
+
+        target = getattr(self, "_pet_look_target", None)
+        if target is not None and (
+            target not in pets or now >= getattr(self, "_pet_look_until", 0.0)
+        ):
+            target = None
+            self._pet_look_target = None
+            self._pet_look_ready_at = now + random.uniform(
+                *self.PET_LOOK_COOLDOWN_SECONDS
+            )
+        if target is None:
+            if (
+                not pets
+                or now < getattr(self, "_pet_look_ready_at", 0.0)
+                or random.random() >= self.PET_LOOK_CHANCE
+            ):
+                return False
+            target = min(
+                pets,
+                key=lambda p: math.hypot(
+                    _pet_center(p)[0] - center_x,
+                    _pet_center(p)[1] - center_y,
+                ),
+            )
+            px, py = _pet_center(target)
+            if math.hypot(px - center_x, py - center_y) > self.PET_LOOK_RADIUS_PX:
+                return False
+            self._pet_look_target = target
+            self._pet_look_until = now + random.uniform(*self.PET_LOOK_SECONDS)
+        px, py = _pet_center(target)
+        direction = look_direction_from_delta(
+            px - center_x,
+            py - center_y,
+            deadzone_px=self.MOUSE_LOOK_DEADZONE_PX,
+        )
+        self._mouse_look_active = True
+        self._apply_mouse_look_sprite(direction)
+        return True
+
+    def _maybe_react_to_pet(self, now: float) -> bool:
+        """Small chance to greet a pet that is standing right next to Kinito."""
+        if now < getattr(self, "_pet_react_ready_at", 0.0):
+            return False
+        can_speak = getattr(self, "_can_initiate_spontaneous_speech", None)
+        if not (callable(can_speak) and can_speak()):
+            return False
+        pets = [
+            p
+            for p in getattr(self, "_pets", [])
+            if not p.destroyed
+            and not p.dragging
+            and not getattr(p, "sleeping", False)
+            and getattr(p, "state", "follow") not in ("leave", "hopout")
+        ]
+        if not pets:
+            return False
+        center_x, center_y = self._buddy_center()
+        near = [
+            p
+            for p in pets
+            if math.hypot(p.x - center_x, p.y - center_y)
+            <= self.PET_REACT_RADIUS_PX
+        ]
+        if not near or random.random() >= self.PET_REACT_CHANCE:
+            return False
+        self._pet_react_ready_at = now + random.uniform(
+            *self.PET_REACT_COOLDOWN_SECONDS
+        )
+        pet = random.choice(near)
+        from content.pet_lines import pick_pet_reaction_line
+
+        speak = getattr(self, "speak", None)
+        if callable(speak):
+            speak(pick_pet_reaction_line(getattr(pet, "name", "")), skip_ai=True)
+        return True
+
     def _begin_mouse_follow_cooldown(self) -> None:
         """Start the post-attempt cooldown so follow stays occasional."""
         low, high = self.MOUSE_FOLLOW_COOLDOWN_SECONDS
@@ -1379,6 +1479,10 @@ class MovementMixin:
             dy = cursor_y - center_y
             distance = math.hypot(dx, dy)
 
+            if self._maybe_react_to_pet(time.monotonic()):
+                self._schedule_mouse_attention_poll()
+                return
+
             if distance > self.MOUSE_LOOK_RADIUS_PX:
                 was_looking = getattr(self, "_mouse_look_active", False)
                 self._mouse_look_active = False
@@ -1386,6 +1490,9 @@ class MovementMixin:
                     self._mouse_look_crouch = False
                     self._mouse_look_stance_until = 0.0
                 self._reset_dizzy_orbit()
+                if self._update_pet_look(time.monotonic()):
+                    self._schedule_mouse_attention_poll()
+                    return
                 # Occasional surf toward the cursor even when it is outside the look radius.
                 if follow_state != "thinking" and self._can_follow_mouse():
                     if random.random() < self.MOUSE_FOLLOW_OUTSIDE_CHANCE:
@@ -2202,6 +2309,12 @@ class MovementMixin:
             time.sleep(self._idle_wait_before_next_action())
             return
         if self.maybe_trigger_window_grab():
+            time.sleep(self._idle_wait_before_next_action())
+            return
+        if hasattr(self, "maybe_trigger_pet") and self.maybe_trigger_pet():
+            time.sleep(self._idle_wait_before_next_action())
+            return
+        if hasattr(self, "maybe_dismiss_pet") and self.maybe_dismiss_pet():
             time.sleep(self._idle_wait_before_next_action())
             return
         if hasattr(self, "maybe_drift_mood"):
