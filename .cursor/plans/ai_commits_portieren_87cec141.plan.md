@@ -297,7 +297,7 @@ Arbeitsplan: `~/.devin/plans/plan-282bf4382dc5d73a.md` (9 Phasen, commitweise mi
 - `c043813` Pageturn-Sound-Guards: `_reading_sprite_on_screen`, busy-Checks in `_run_surf_movement`/Mouse-Follow-Think
 - `1be8141` Bubble-Härtung: Try/Except um Creation+Dialog-UI (Text-only-Fallback), Reveal-Retry bis 6× (`BUBBLE_REVEAL_MAX_ATTEMPTS`), `_abandon_speech_bubble` gegen unsichtbare Ghosts, `_has_active_speech_bubble` überall
 
-**Phase 8 ABGESCHLOSSEN** — Commit siehe unten, 2070 Tests grün:
+**Phase 8 ABGESCHLOSSEN** — Commit `20c06ab`, 2070 Tests grün:
 - `3a705f1` Kinito schreibt eigene Sticky Notes (`author`, `KINITO_NOTE_CONTENTS`, Toggle, creepy Open-Lines)
 - `11f3703` Note-Style-Previews in My Notes (Canvas, einheitliche Größe, Footer unten)
 - `44acaf4` 2 Lines angepasst (memory.py-Hunk N/A — Block existiert lokal nicht)
@@ -308,7 +308,20 @@ Arbeitsplan: `~/.devin/plans/plan-282bf4382dc5d73a.md` (9 Phasen, commitweise mi
 - `933e42f`/`e513a29` 3 Crash-Varianten (`CRASH_IMAGE_VARIANTS`, transparentes `kinitoHead`-Overlay via `-transparentcolor`, `creature.png`)
 - `265912a` Battleships-SFX (cannon/explosion/splash, Checkbuttons, Channel-Defaults 70, `channel_default_volume`)
 
-**Phase 9: noch nicht begonnen** (siehe Plan-Datei für Hash-Listen).
+**Phase 9 ABGESCHLOSSEN** — Commit `9e489a4`, 2175 Tests grün, ruff sauber:
+- `d8cfe5f` Mini-Pets-Basis (`kinito/features/pets.py`, MiniPet-Toplevels, State-Machine follow/wander/sleep/dance/leave, Drag+Flip, Send-away/-all-home, Settings→Pets-Panel, Pets-Toggle, `pets_max_count`/`pet_enabled_sprites`)
+- `cbea3df`/`99f08a3` Sleep-Sprites+Overlap, Wander-and-Rest, Shutdown-Hop, `pets_spawn_at_startup`+`pet_startup_sprites`-Persistenz
+- `26bf16a`/`2d1d935`/`500d116` Movement-Polish, `kinito/window_targets.py`, Taskbar-/Sprite-Fixes
+- `f852a5c` Hug-Squeeze-Animation (HUG_HOLD/SQUEEZE/SWAP)
+- `96515b5`/`284ff3a`/`66a7d7c` Leapfrog/Social-Behaviors, `_update_pet_look`, Piggy-Fix
+- `02dee7c`/`9ca5c34` Bomp-Sound (Channel war schon da), Pet-Interactions heben Mood
+- `f2ce0b5` `content/pet_lines.py`, `_maybe_react_to_pet`, `os._exit(0)` nach mainloop
+- `2a38f3f` Blink-Sprites/-Animation (`blink_path` in `list_mini_sprites`)
+- `7ff14c7` README Sticky-Notes-/Mini-Pets-Abschnitte (ohne AI-/Chat-/Ollama-Teile)
+- Hinweis: AI-Repo hat Case-Split `GameAssets/`↔`gameAssets/` — lokal alles unter `gameAssets/`
+- Fix: Duplikat-Schäden aus Phase-8-Skriptläufen in `settings_store.py`/`test_sticky_notes.py` bereinigt
+
+**PORT KOMPLETT** — alle 109 Commits `9eda65c..2a38f3f` abgearbeitet (portiert, adaptiert oder bewusst übersprungen).
 
 ### Port-Konventionen (wichtig)
 - AI-Clone: `ai-info/KinitoPet-Desktop-Assistant-AI` auf `2a38f3f`; Diffs via `git show <hash>` dort
