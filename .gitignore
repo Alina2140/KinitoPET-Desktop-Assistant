@@ -37,6 +37,10 @@ credentials.json
 # User-specific media and memory (personal data — never commit)
 gameAssets/userMedia/memory.json
 gameAssets/userMedia/notes.txt
+gameAssets/userMedia/settings.json
+gameAssets/userMedia/game_scores.json
+gameAssets/userMedia/paintings/
+gameAssets/userMedia/sticky_notes/
 
 # Local AI reference clone (not part of the product)
 ai-info/
