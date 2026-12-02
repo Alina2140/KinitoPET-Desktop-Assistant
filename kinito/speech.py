@@ -1032,8 +1032,10 @@ class SpeechMixin:
         if self._tts_interrupted(speech_epoch):
             return False
 
-        # Direct speak preserves the classic Kinito voice path.
-        if self._effective_tts_volume() >= 100:
+        # Direct speak preserves the classic Kinito voice path. When
+        # sounddevice is unavailable the WAV fallback cannot play anything, so
+        # speak directly rather than dropping to the pyttsx3 system voice.
+        if sd is None or self._effective_tts_volume() >= 100:
             ok, _stderr = self._run_balcon_process(
                 voice, text, pitch, speech_epoch=speech_epoch
             )
