@@ -46,5 +46,9 @@
   },
   "activity_weights": {},
   "cursor_style": "system",
-  "pet_startup_sprites": []
+  "pet_startup_sprites": [
+    "jade",
+    "kinito",
+    "sam"
+  ]
 }

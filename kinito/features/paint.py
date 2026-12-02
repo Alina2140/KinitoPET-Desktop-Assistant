@@ -403,7 +403,7 @@ class PaintWindow:
         for col in range(14):
             palette.grid_columnconfigure(col, weight=1, uniform="swatch")
         for row in (0, 1):
-            palette.grid_rowconfigure(row, weight=1, uniform="swatch")
+            palette.grid_rowconfigure(row, weight=1, uniform="swatch", minsize=26)
 
         self._set_tool("pencil")
         self._set_tip("circle", 10)
