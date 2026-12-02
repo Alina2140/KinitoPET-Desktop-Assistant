@@ -399,7 +399,11 @@ class PaintWindow:
                 bd=1,
                 command=lambda c=color: self._set_color(c),
             )
-            swatch.grid(row=row, column=col, padx=1, pady=2)
+            swatch.grid(row=row, column=col, padx=1, pady=2, sticky="nsew")
+        for col in range(14):
+            palette.grid_columnconfigure(col, weight=1, uniform="swatch")
+        for row in (0, 1):
+            palette.grid_rowconfigure(row, weight=1, uniform="swatch")
 
         self._set_tool("pencil")
         self._set_tip("circle", 10)
