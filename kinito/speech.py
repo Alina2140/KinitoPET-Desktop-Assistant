@@ -1326,7 +1326,18 @@ class SpeechMixin:
         self.show_speech_bubble(text, evergoaway=False, speech_epoch=epoch, force=True)
         self._schedule_bubble_close_if_current(epoch, display_ms)
 
-    def speak_whisper(self, text, pitch=25, slow=False, long_bubble=False, *, ai_hint=None, skip_ai=False):
+    def speak_whisper(
+        self,
+        text,
+        pitch=25,
+        slow=False,
+        long_bubble=False,
+        *,
+        ai_hint=None,
+        skip_ai=False,
+        speech_accompaniment_path=None,
+        speech_accompaniment_volume=None,
+    ):
         """Speak *text* with whisper voice candidates and optional long bubble display."""
         del ai_hint, skip_ai
         self.speak(
@@ -1335,6 +1346,8 @@ class SpeechMixin:
             slow=slow,
             voice_candidates=self.VOICE_WHISPER_CANDIDATES,
             long_bubble=long_bubble,
+            speech_accompaniment_path=speech_accompaniment_path,
+            speech_accompaniment_volume=speech_accompaniment_volume,
         )
 
     def show_speech_bubble(self, text, evergoaway=True, force=False, speech_epoch=None):

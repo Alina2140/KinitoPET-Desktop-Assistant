@@ -72,3 +72,19 @@ def test_poem_sprite_mode(speech, whisper):
 
     assert not speech._speech_thread.is_alive()
     assert speech._talk_sprite_mode == ("standing" if whisper else "talking")
+
+
+def test_speak_whisper_forwards_accompaniment(speech):
+    speech._speech_epoch = 0
+    speech._speech_lock = threading.Lock()
+    speech._run_tts = MagicMock(return_value=True)
+
+    speech.speak_whisper(
+        "poem line",
+        long_bubble=True,
+        speech_accompaniment_path="music.mp3",
+        speech_accompaniment_volume=0.4,
+    )
+    speech._speech_thread.join(timeout=2)
+
+    assert not speech._speech_thread.is_alive()
